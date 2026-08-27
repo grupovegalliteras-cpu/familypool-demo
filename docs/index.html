@@ -1,0 +1,3230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Familypool · Demo interactiva de la app de mantenimiento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Cookie&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   FAMILYPOOL · DEMO INTERACTIVA
+   Prototipo visual — Nexo4Pymes
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --blue:#14ACE3;
+  --blue-d:#0B87B8;
+  --blue-l:#7FD8F5;
+  --navy:#1A193A;
+  --navy-2:#252455;
+  --ink:#152030;
+  --slate:#5D6B7A;
+  --mute:#8A98A8;
+  --bg:#EAF3F9;
+  --card:#FFFFFF;
+  --line:#DCE8F1;
+  --line-2:#EDF4F9;
+  --ok:#12A150;
+  --ok-bg:#E6F7EE;
+  --warn:#E8940C;
+  --warn-bg:#FDF3E2;
+  --bad:#E0364F;
+  --bad-bg:#FDEAED;
+  --r:14px;
+  --r-lg:22px;
+  --sh-1:0 1px 2px rgba(21,32,48,.06),0 2px 8px rgba(21,32,48,.05);
+  --sh-2:0 4px 12px rgba(21,32,48,.08),0 12px 32px rgba(21,32,48,.08);
+  --sh-3:0 20px 60px rgba(12,60,90,.22);
+  --ff:'Montserrat',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+
+html,body{height:100%}
+body{
+  font-family:var(--ff);
+  color:var(--ink);
+  background:
+    radial-gradient(1200px 600px at 12% -8%,#DCF0FB 0%,transparent 60%),
+    radial-gradient(900px 500px at 100% 0%,#E7F7FF 0%,transparent 55%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select,textarea{font-family:inherit}
+img{max-width:100%;display:block}
+::selection{background:var(--blue);color:#fff}
+
+/* ---------- scrollbars ---------- */
+.scroll::-webkit-scrollbar,.oscroll::-webkit-scrollbar{width:8px;height:8px}
+.scroll::-webkit-scrollbar-thumb,.oscroll::-webkit-scrollbar-thumb{background:#C6DAE8;border-radius:99px}
+.scroll::-webkit-scrollbar-track,.oscroll::-webkit-scrollbar-track{background:transparent}
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  display:flex;align-items:center;gap:18px;
+  padding:12px 22px;
+  background:rgba(255,255,255,.82);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.brand img{height:30px;width:auto}
+.brand-sep{width:1px;height:26px;background:var(--line)}
+.badge-demo{
+  font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;
+  color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue-d));
+  padding:5px 10px;border-radius:99px;white-space:nowrap;
+  box-shadow:0 2px 8px rgba(20,172,227,.35);
+}
+.tabs{display:flex;gap:4px;margin-left:auto;background:#EDF4F9;padding:4px;border-radius:99px;border:1px solid var(--line)}
+.tab{
+  display:flex;align-items:center;gap:7px;
+  padding:9px 15px;border-radius:99px;
+  font-size:13px;font-weight:600;color:var(--slate);
+  transition:.22s cubic-bezier(.4,0,.2,1);white-space:nowrap;
+}
+.tab:hover{color:var(--navy);background:#fff}
+.tab.active{background:var(--navy);color:#fff;box-shadow:0 3px 10px rgba(26,25,58,.25)}
+.tab svg{width:15px;height:15px}
+.topbar-actions{display:flex;gap:8px;flex-shrink:0}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 16px;border-radius:11px;font-size:13px;font-weight:700;
+  transition:.18s cubic-bezier(.4,0,.2,1);white-space:nowrap;
+}
+.btn:active{transform:scale(.96)}
+.btn svg{width:15px;height:15px}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue-d));color:#fff;box-shadow:0 3px 12px rgba(20,172,227,.4)}
+.btn-primary:hover{box-shadow:0 6px 20px rgba(20,172,227,.5);transform:translateY(-1px)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:var(--navy-2)}
+.btn-ghost{background:#fff;color:var(--slate);border:1px solid var(--line)}
+.btn-ghost:hover{color:var(--navy);border-color:#BFD8E8}
+.btn-sm{padding:7px 12px;font-size:12px;border-radius:9px}
+.btn-block{width:100%}
+
+/* la barra superior se reordena en pantallas pequeñas / proyectores */
+@media(max-width:1250px){
+  .topbar{flex-wrap:wrap;row-gap:10px;padding:11px 16px}
+  .tabs{order:3;width:100%;margin-left:0;justify-content:center}
+  .topbar-actions{margin-left:auto}
+}
+@media(max-width:600px){
+  .topbar{gap:10px}
+  .tab{padding:9px 12px}
+  .tab span{display:none}
+  .tabs{justify-content:space-around}
+  .brand img{height:24px}
+  .badge-demo{font-size:9px;padding:4px 8px}
+  .wrap{padding:18px 14px 48px}
+  .phone{width:100%;max-width:376px;height:auto;aspect-ratio:376/770}
+}
+
+/* ============================================================
+   VIEWS
+   ============================================================ */
+.view{display:none;animation:viewIn .4s cubic-bezier(.16,1,.3,1)}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wrap{max-width:1500px;margin:0 auto;padding:26px 22px 60px}
+
+.view-head{margin-bottom:22px;max-width:760px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--blue-d);margin-bottom:10px;
+}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--blue);border-radius:2px}
+h1.view-title{font-size:clamp(24px,3vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+h1.view-title em{font-style:normal;color:var(--blue-d)}
+.view-sub{margin-top:9px;color:var(--slate);font-size:14.5px;line-height:1.6}
+
+/* ============================================================
+   VIEW 1 · APP OPERARIO
+   ============================================================ */
+.stage{
+  display:grid;
+  grid-template-columns:minmax(230px,300px) auto minmax(230px,320px);
+  gap:34px;align-items:start;justify-content:center;
+}
+@media(max-width:1150px){
+  .stage{grid-template-columns:1fr;justify-items:center}
+  .stage .col-l,.stage .col-r{max-width:520px;width:100%}
+}
+
+/* --- phone --- */
+.phone-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px}
+.phone{
+  position:relative;width:376px;height:770px;flex-shrink:0;
+  background:linear-gradient(160deg,#2A2A38,#101018);
+  border-radius:52px;padding:13px;
+  box-shadow:var(--sh-3),0 0 0 2px #3A3A48,inset 0 0 0 2px rgba(255,255,255,.06);
+}
+.phone::after{content:"";position:absolute;right:-3px;top:170px;width:3px;height:74px;background:#3A3A48;border-radius:2px}
+.phone::before{content:"";position:absolute;left:-3px;top:150px;width:3px;height:44px;background:#3A3A48;border-radius:2px}
+.phone-screen{
+  position:relative;width:100%;height:100%;
+  background:#F4FAFD;border-radius:40px;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.notch{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:126px;height:26px;background:#12121A;border-radius:0 0 16px 16px;z-index:30;
+}
+.statusbar{
+  position:relative;z-index:20;flex-shrink:0;
+  height:38px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;font-size:12.5px;font-weight:700;color:var(--navy);
+}
+.statusbar .sb-r{display:flex;align-items:center;gap:6px}
+.sb-ico{display:flex;align-items:center;gap:5px}
+.sb-ico svg{width:15px;height:15px}
+.sb-off{color:var(--bad)}
+
+.screens{position:relative;flex:1;overflow:hidden}
+.screen{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  background:#F4FAFD;
+  transform:translateX(100%);opacity:0;pointer-events:none;
+  transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .3s;
+}
+.screen.active{transform:none;opacity:1;pointer-events:auto;z-index:5}
+.screen.prev{transform:translateX(-26%);opacity:.35}
+.screen-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 16px 24px}
+
+/* app bar inside phone */
+.appbar{
+  flex-shrink:0;padding:6px 16px 14px;
+  display:flex;align-items:center;gap:12px;
+}
+.appbar.grad{
+  background:linear-gradient(150deg,var(--blue) 0%,var(--blue-d) 55%,#0A6E97 100%);
+  color:#fff;padding:6px 18px 20px;border-radius:0 0 26px 26px;position:relative;overflow:hidden;
+}
+.appbar.grad::after{
+  content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;
+  background:radial-gradient(circle,rgba(255,255,255,.18),transparent 65%);
+}
+.appbar .ab-back{
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:rgba(255,255,255,.16);flex-shrink:0;transition:.16s;
+}
+.appbar .ab-back:hover{background:rgba(255,255,255,.28)}
+.appbar.plain .ab-back{background:#EAF3F9;color:var(--navy)}
+.appbar svg{width:17px;height:17px}
+.ab-title{font-size:15px;font-weight:700;line-height:1.2}
+.ab-sub{font-size:11.5px;opacity:.85;font-weight:500;margin-top:2px}
+
+/* login */
+.login{
+  flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:0 34px;text-align:center;gap:6px;
+  background:linear-gradient(165deg,#0EA0D8 0%,#0B87B8 45%,#0A5F87 100%);
+  position:relative;overflow:hidden;
+}
+.login::before{
+  content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(400px 200px at 20% 15%,rgba(255,255,255,.18),transparent 60%),
+    radial-gradient(300px 200px at 90% 80%,rgba(255,255,255,.12),transparent 60%);
+}
+.wave{position:absolute;left:-10%;width:120%;height:120px;opacity:.35}
+.login-logo{background:#fff;padding:14px 18px;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.2);position:relative;z-index:2}
+.login-logo img{height:36px}
+.login h2{color:#fff;font-size:20px;font-weight:800;margin-top:26px;position:relative;z-index:2}
+.login p{color:rgba(255,255,255,.82);font-size:13px;margin-top:6px;position:relative;z-index:2;line-height:1.5}
+.login-claim{font-family:'Cookie',cursive;font-size:30px;color:#BDEBFF;margin-top:2px;position:relative;z-index:2}
+.login-form{width:100%;margin-top:28px;position:relative;z-index:2;display:flex;flex-direction:column;gap:10px}
+.login-input{
+  display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.15);
+  border:1px solid rgba(255,255,255,.28);border-radius:13px;padding:13px 15px;color:#fff;font-size:13.5px;font-weight:600;
+}
+.login-input svg{width:17px;height:17px;opacity:.8}
+.login-btn{
+  margin-top:6px;background:#fff;color:var(--blue-d);font-weight:800;font-size:14.5px;
+  padding:15px;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.22);transition:.2s;
+}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(0,0,0,.28)}
+.login-foot{position:absolute;bottom:26px;font-size:11px;color:rgba(255,255,255,.6);z-index:2}
+
+/* route header */
+.route-head{display:flex;align-items:center;justify-content:space-between;width:100%;position:relative;z-index:2}
+.greet{font-size:12px;opacity:.9;font-weight:500}
+.greet strong{display:block;font-size:19px;font-weight:800;margin-top:3px;letter-spacing:-.01em}
+.ring{position:relative;width:60px;height:60px;flex-shrink:0}
+.ring svg{transform:rotate(-90deg)}
+.ring-txt{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff}
+.route-stats{
+  display:flex;gap:8px;margin:-14px 16px 0;position:relative;z-index:10;
+}
+.rstat{
+  flex:1;background:#fff;border-radius:14px;padding:10px 8px;text-align:center;
+  box-shadow:var(--sh-1);border:1px solid var(--line-2);
+}
+.rstat b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em}
+.rstat span{font-size:9.5px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+
+.list-label{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--mute);margin:20px 2px 10px;
+}
+/* pool card */
+.pcard{
+  display:flex;gap:12px;align-items:center;
+  background:#fff;border:1px solid var(--line-2);border-radius:16px;padding:12px;
+  margin-bottom:9px;box-shadow:var(--sh-1);transition:.2s cubic-bezier(.4,0,.2,1);
+  position:relative;overflow:hidden;
+}
+.pcard:hover{transform:translateY(-2px);box-shadow:var(--sh-2);border-color:#BFE4F5}
+.pcard:active{transform:scale(.985)}
+.pcard.done{opacity:.62}
+.pcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue)}
+.pcard.done::before{background:var(--ok)}
+.pcard.alert::before{background:var(--bad)}
+.pc-time{
+  flex-shrink:0;width:46px;text-align:center;
+}
+.pc-time b{display:block;font-size:13px;font-weight:800;color:var(--navy)}
+.pc-time span{font-size:9px;color:var(--mute);font-weight:700}
+.pc-main{flex:1;min-width:0}
+.pc-main h4{font-size:13.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-main p{font-size:11.5px;color:var(--mute);margin-top:2px;display:flex;align-items:center;gap:5px}
+.pc-main p svg{width:11px;height:11px;flex-shrink:0}
+.pc-tags{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.tag{
+  font-size:9.5px;font-weight:700;padding:3px 7px;border-radius:6px;
+  background:#EEF5FA;color:var(--slate);text-transform:uppercase;letter-spacing:.04em;
+}
+.tag.salt{background:#E8F6FB;color:var(--blue-d)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.pc-go{flex-shrink:0;color:#C3D5E2}
+.pc-go svg{width:18px;height:18px}
+.chk{width:24px;height:24px;border-radius:50%;background:var(--ok-bg);display:grid;place-items:center;color:var(--ok);flex-shrink:0}
+.chk svg{width:13px;height:13px}
+
+/* pool detail */
+.pool-hero{
+  height:130px;border-radius:18px;margin:2px 0 0;position:relative;overflow:hidden;
+  background:linear-gradient(170deg,#25C0EE,#0B87B8 60%,#0A5F87);
+  display:flex;align-items:flex-end;padding:12px;
+}
+.pool-hero .wv{position:absolute;left:0;right:0;bottom:0;height:100%;opacity:.5}
+.pool-hero .ph-tag{
+  position:relative;z-index:2;background:rgba(255,255,255,.92);border-radius:9px;
+  padding:5px 9px;font-size:10.5px;font-weight:800;color:var(--navy);
+}
+.pool-hero .ph-cam{position:absolute;right:12px;top:12px;background:rgba(0,0,0,.28);color:#fff;border-radius:9px;padding:6px 9px;font-size:10px;font-weight:700;display:flex;gap:5px;align-items:center}
+.pool-hero .ph-cam svg{width:12px;height:12px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.dcell{background:#fff;border:1px solid var(--line-2);border-radius:13px;padding:10px 11px;box-shadow:var(--sh-1)}
+.dcell span{font-size:9.5px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em;display:block}
+.dcell b{font-size:14px;font-weight:800;margin-top:3px;display:block;letter-spacing:-.01em}
+.dcell.full{grid-column:1/-1}
+.mini-chart{background:#fff;border:1px solid var(--line-2);border-radius:15px;padding:12px;margin-top:12px;box-shadow:var(--sh-1)}
+.mini-chart h5{font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:2px}
+.mini-chart .mc-sub{font-size:10px;color:var(--mute);margin-bottom:8px}
+.hist-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:11.5px}
+.hist-row:last-child{border:0}
+.hist-row .hr-d{width:52px;color:var(--mute);font-weight:600;font-size:10.5px}
+.hist-row .hr-v{font-weight:700}
+.hist-row .hr-o{margin-left:auto;color:var(--mute);font-size:10px}
+
+/* ---- FORM (parte de mantenimiento) ---- */
+.sect{margin-top:16px}
+.sect-t{
+  font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--blue-d);margin-bottom:9px;display:flex;align-items:center;gap:7px;
+}
+.sect-t::after{content:"";flex:1;height:1px;background:var(--line)}
+.fcard{background:#fff;border:1px solid var(--line-2);border-radius:16px;padding:14px;box-shadow:var(--sh-1);margin-bottom:9px}
+.fc-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px}
+.fc-head label{font-size:12.5px;font-weight:700}
+.fc-head .fc-ideal{font-size:9.5px;color:var(--mute);font-weight:700}
+.bigval{display:flex;align-items:baseline;gap:6px;margin:4px 0 10px}
+.bigval b{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1;transition:color .25s;font-variant-numeric:tabular-nums}
+.bigval span{font-size:12px;color:var(--mute);font-weight:700}
+.bigval .delta{margin-left:auto;font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:7px;background:#EEF5FA;color:var(--slate)}
+.rangebar{position:relative;height:7px;border-radius:99px;margin:0 0 4px;overflow:hidden}
+.rb-ph{background:linear-gradient(90deg,#E0364F 0%,#E8940C 22%,#12A150 38%,#12A150 60%,#E8940C 76%,#E0364F 100%)}
+.rb-cl{background:linear-gradient(90deg,#E0364F 0%,#E8940C 18%,#12A150 32%,#12A150 72%,#E8940C 85%,#E0364F 100%)}
+.rb-sa{background:linear-gradient(90deg,#E0364F 0%,#E8940C 25%,#12A150 42%,#12A150 66%,#E8940C 82%,#E0364F 100%)}
+.rangebar .rb-ideal{position:absolute;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.9);border-right:2px dashed rgba(255,255,255,.9)}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;cursor:grab;
+}
+input[type=range]:active{cursor:grabbing}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line);border-radius:99px}
+input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:99px}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:26px;height:26px;border-radius:50%;
+  background:#fff;border:3px solid var(--blue);margin-top:-11px;
+  box-shadow:0 3px 10px rgba(20,172,227,.4);transition:transform .15s;
+}
+input[type=range]::-moz-range-thumb{
+  width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--blue);
+  box-shadow:0 3px 10px rgba(20,172,227,.4);
+}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+.scale-lbl{display:flex;justify-content:space-between;font-size:9.5px;color:var(--mute);font-weight:700;margin-top:-2px}
+
+.alertbox{
+  display:flex;gap:10px;padding:11px 12px;border-radius:13px;margin-top:10px;
+  font-size:11.5px;line-height:1.5;animation:popIn .32s cubic-bezier(.2,1.2,.4,1);
+}
+.alertbox svg{width:16px;height:16px;flex-shrink:0;margin-top:1px}
+.alertbox b{display:block;font-size:12px;margin-bottom:2px}
+.ab-bad{background:var(--bad-bg);color:#A81B33;border:1px solid #F7C6CE}
+.ab-warn{background:var(--warn-bg);color:#8A5A05;border:1px solid #F6DFB4}
+.ab-ok{background:var(--ok-bg);color:#0A6E36;border:1px solid #B9E6CC}
+.ab-blue{background:#E8F6FD;color:#0A5F87;border:1px solid #BFE4F5}
+@keyframes popIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.dose{
+  margin-top:8px;background:rgba(255,255,255,.72);border-radius:10px;padding:9px 10px;
+  display:flex;align-items:center;gap:9px;
+}
+.dose b{font-size:15px;font-weight:800;color:var(--navy);margin:0}
+.dose .d-lbl{font-size:9.5px;color:var(--slate);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+
+/* segmented */
+.seg{display:flex;gap:6px;background:#EFF6FA;padding:4px;border-radius:12px}
+.seg button{
+  flex:1;padding:9px 4px;border-radius:9px;font-size:11.5px;font-weight:700;color:var(--slate);transition:.18s;
+}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:var(--sh-1)}
+.seg button.on.g{color:var(--ok)}
+.seg button.on.a{color:var(--warn)}
+.seg button.on.r{color:var(--bad)}
+
+/* checklist */
+.chk-row{
+  display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line-2);
+}
+.chk-row:last-child{border:0;padding-bottom:0}
+.chk-row:first-child{padding-top:0}
+.chk-row span{flex:1;font-size:12.5px;font-weight:600}
+.chk-row .cr-ico{width:30px;height:30px;border-radius:9px;background:#EFF6FA;display:grid;place-items:center;color:var(--blue-d);flex-shrink:0}
+.chk-row .cr-ico svg{width:15px;height:15px}
+.sw{width:44px;height:26px;border-radius:99px;background:#D8E5EE;position:relative;transition:.24s cubic-bezier(.4,0,.2,1);flex-shrink:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:.24s cubic-bezier(.34,1.5,.6,1)}
+.sw.on{background:var(--ok)}
+.sw.on::after{transform:translateX(18px)}
+
+/* product chips */
+.prods{display:flex;flex-wrap:wrap;gap:7px}
+.prod{
+  display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:11px;
+  background:#EFF6FA;font-size:11.5px;font-weight:700;color:var(--slate);transition:.18s;border:1px solid transparent;
+}
+.prod.on{background:#E8F6FD;color:var(--blue-d);border-color:#9FD9F2}
+.prod .p-qty{
+  display:flex;align-items:center;gap:6px;background:#fff;border-radius:7px;padding:2px 4px;
+}
+.prod .p-qty button{width:17px;height:17px;border-radius:5px;background:#EAF3F9;display:grid;place-items:center;font-weight:800;font-size:12px;color:var(--blue-d);line-height:1}
+.prod .p-qty b{min-width:30px;text-align:center;font-size:11px;font-variant-numeric:tabular-nums}
+
+/* photo + signature */
+.photo-drop{
+  height:104px;border:2px dashed #BFD8E8;border-radius:14px;display:grid;place-items:center;
+  color:var(--mute);font-size:11.5px;font-weight:700;gap:6px;text-align:center;transition:.2s;
+  background:#F8FBFD;
+}
+.photo-drop svg{width:22px;height:22px}
+.photo-drop:hover{border-color:var(--blue);color:var(--blue-d);background:#F1F9FD}
+.photo-set{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.photo-thumb{height:82px;border-radius:12px;position:relative;overflow:hidden;box-shadow:var(--sh-1);animation:popIn .3s}
+.photo-thumb .pt-x{position:absolute;top:5px;right:5px;width:19px;height:19px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;display:grid;place-items:center;font-size:11px}
+.sigpad{
+  height:118px;border-radius:14px;background:#F8FBFD;border:1.5px solid var(--line);
+  position:relative;overflow:hidden;touch-action:none;
+}
+.sigpad canvas{width:100%;height:100%;display:block;cursor:crosshair}
+.sigpad .sp-hint{
+  position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+  color:#B8CBD9;font-size:11.5px;font-weight:700;gap:4px;text-align:center;
+}
+.sigpad .sp-line{position:absolute;left:22px;right:22px;bottom:26px;border-bottom:1.5px dashed #CFDFEA}
+.sig-actions{display:flex;justify-content:space-between;align-items:center;margin-top:7px}
+.sig-actions small{font-size:10px;color:var(--mute);font-weight:600}
+textarea.note{
+  width:100%;min-height:70px;border:1px solid var(--line);border-radius:12px;padding:11px;
+  font-size:12.5px;resize:none;color:var(--ink);background:#F8FBFD;line-height:1.5;
+}
+textarea.note:focus{outline:2px solid var(--blue-l);border-color:var(--blue)}
+
+/* configurable-field placeholder */
+.cfg-add{
+  width:100%;border:2px dashed #B6D9EC;border-radius:14px;padding:14px;
+  color:var(--blue-d);font-size:11.5px;font-weight:700;display:flex;align-items:center;
+  justify-content:center;gap:8px;background:rgba(232,246,253,.5);transition:.2s;
+}
+.cfg-add:hover{background:#E8F6FD;border-color:var(--blue)}
+.cfg-add svg{width:16px;height:16px}
+
+/* save bar */
+.savebar{
+  flex-shrink:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line-2);display:flex;gap:10px;align-items:center;
+}
+.savebar .sb-info{flex:1;font-size:10.5px;color:var(--mute);font-weight:700;line-height:1.35}
+.savebtn{
+  background:linear-gradient(135deg,var(--blue),var(--blue-d));color:#fff;font-weight:800;font-size:13.5px;
+  padding:14px 20px;border-radius:14px;box-shadow:0 6px 18px rgba(20,172,227,.42);
+  display:flex;align-items:center;gap:9px;transition:.2s;
+}
+.savebtn:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(20,172,227,.5)}
+.savebtn svg{width:16px;height:16px}
+.savebtn.offline{background:linear-gradient(135deg,#64748B,#475569);box-shadow:0 6px 18px rgba(71,85,105,.4)}
+
+/* success */
+.success{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:0 32px;gap:4px;
+}
+.tick{width:96px;height:96px;margin-bottom:22px}
+.tick circle,.tick path{stroke-linecap:round;stroke-linejoin:round;fill:none}
+.tick .t-c{stroke:var(--ok);stroke-width:4;stroke-dasharray:283;stroke-dashoffset:283;animation:drawC .55s cubic-bezier(.4,0,.2,1) forwards}
+.tick .t-p{stroke:var(--ok);stroke-width:5;stroke-dasharray:60;stroke-dashoffset:60;animation:drawP .35s cubic-bezier(.4,0,.2,1) .45s forwards}
+.tick.off .t-c,.tick.off .t-p{stroke:#64748B}
+@keyframes drawC{to{stroke-dashoffset:0}}
+@keyframes drawP{to{stroke-dashoffset:0}}
+.success h3{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.success p{font-size:13px;color:var(--slate);line-height:1.55;margin-top:6px}
+.sync-pill{
+  margin-top:20px;display:inline-flex;align-items:center;gap:9px;padding:11px 15px;border-radius:99px;
+  font-size:11.5px;font-weight:700;
+}
+.sync-pill svg{width:14px;height:14px}
+.sp-ok{background:var(--ok-bg);color:var(--ok)}
+.sp-q{background:#EEF2F6;color:#475569}
+.success-actions{margin-top:26px;width:100%;display:flex;flex-direction:column;gap:9px}
+
+/* --- side columns (annotations / controls) --- */
+.col-l,.col-r{display:flex;flex-direction:column;gap:14px;padding-top:12px}
+.note-card{
+  background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;
+  box-shadow:var(--sh-1);position:relative;transition:.3s;
+}
+.note-card.hl{border-color:var(--blue);box-shadow:0 0 0 3px rgba(20,172,227,.14),var(--sh-2)}
+.note-card h4{font-size:13px;font-weight:800;display:flex;align-items:center;gap:9px;letter-spacing:-.01em}
+.note-card h4 .nn{
+  width:22px;height:22px;border-radius:7px;background:var(--navy);color:#fff;
+  display:grid;place-items:center;font-size:11px;font-weight:800;flex-shrink:0;
+}
+.note-card p{font-size:12px;color:var(--slate);line-height:1.55;margin-top:8px}
+.note-card p b{color:var(--navy);font-weight:700}
+.note-card .arrow-r,.note-card .arrow-l{
+  position:absolute;top:22px;width:26px;height:2px;
+  background:repeating-linear-gradient(90deg,#BFD8E8 0 5px,transparent 5px 9px);
+}
+.note-card .arrow-r{right:-27px}
+.note-card .arrow-l{left:-27px}
+
+.ctrl{
+  background:linear-gradient(160deg,var(--navy),#141330);color:#fff;border-radius:var(--r-lg);
+  padding:18px;box-shadow:var(--sh-2);
+}
+.ctrl h4{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--blue-l);display:flex;align-items:center;gap:8px}
+.ctrl h4 svg{width:14px;height:14px}
+.ctrl > p{font-size:11.5px;color:rgba(255,255,255,.6);line-height:1.5;margin-top:7px}
+.ctrl-row{
+  display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.1);
+}
+.ctrl-row:last-of-type{border:0;padding-bottom:4px}
+.ctrl-row .cr-t{flex:1}
+.ctrl-row .cr-t b{font-size:12.5px;font-weight:700;display:block}
+.ctrl-row .cr-t small{font-size:10.5px;color:rgba(255,255,255,.55);line-height:1.4;display:block;margin-top:2px}
+.sw.dark{background:rgba(255,255,255,.2)}
+.sw.dark.on{background:var(--warn)}
+.queue-badge{
+  display:flex;align-items:center;gap:10px;background:rgba(232,148,12,.16);
+  border:1px solid rgba(232,148,12,.4);border-radius:12px;padding:11px 12px;margin-top:12px;
+  font-size:11.5px;font-weight:700;color:#FFD79A;animation:popIn .3s;
+}
+.queue-badge b{font-size:16px;color:#fff}
+.queue-badge svg{width:15px;height:15px}
+
+/* ============================================================
+   VIEW 2 · OFICINA (browser frame)
+   ============================================================ */
+.bframe{
+  border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-3);
+  border:1px solid #CBDDE9;background:#fff;
+}
+.bframe-bar{
+  display:flex;align-items:center;gap:14px;padding:11px 16px;
+  background:linear-gradient(#F6FAFC,#EDF4F8);border-bottom:1px solid var(--line);
+}
+.dots{display:flex;gap:6px}
+.dots i{width:11px;height:11px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#FF5F57}
+.dots i:nth-child(2){background:#FEBC2E}
+.dots i:nth-child(3){background:#28C840}
+.urlbar{
+  flex:1;max-width:460px;background:#fff;border:1px solid var(--line);border-radius:99px;
+  padding:6px 14px;font-size:11.5px;color:var(--slate);display:flex;align-items:center;gap:8px;font-weight:600;
+}
+.urlbar svg{width:12px;height:12px;color:var(--ok)}
+.bframe-body{display:grid;grid-template-columns:222px 1fr;min-height:760px}
+@media(max-width:900px){.bframe-body{grid-template-columns:64px 1fr}.osidebar .o-lbl,.osidebar .onav span,.osidebar .ouser div{display:none}}
+
+.osidebar{
+  background:linear-gradient(175deg,var(--navy) 0%,#141330 100%);color:#fff;padding:18px 12px;
+  display:flex;flex-direction:column;
+}
+.osidebar .o-brand{display:flex;align-items:center;gap:10px;padding:4px 8px 20px}
+.osidebar .o-brand .ob-logo{background:#fff;border-radius:9px;padding:5px 7px;flex-shrink:0}
+.osidebar .o-brand img{height:19px}
+.o-lbl{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.13em;color:rgba(255,255,255,.35);padding:14px 10px 7px}
+.onav{
+  display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:10px;
+  font-size:12.5px;font-weight:600;color:rgba(255,255,255,.72);transition:.18s;width:100%;position:relative;
+}
+.onav:hover{background:rgba(255,255,255,.08);color:#fff}
+.onav.active{background:linear-gradient(135deg,var(--blue),var(--blue-d));color:#fff;box-shadow:0 3px 12px rgba(20,172,227,.35)}
+.onav svg{width:16px;height:16px;flex-shrink:0}
+.onav .nbadge{
+  margin-left:auto;background:var(--bad);color:#fff;font-size:9.5px;font-weight:800;
+  padding:2px 6px;border-radius:99px;min-width:18px;text-align:center;
+}
+.onav.active .nbadge{background:rgba(255,255,255,.28)}
+.ouser{
+  margin-top:auto;display:flex;align-items:center;gap:10px;padding:11px 8px 2px;border-top:1px solid rgba(255,255,255,.1);
+}
+.ouser .av{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--blue),#0A5F87);display:grid;place-items:center;font-size:11.5px;font-weight:800;flex-shrink:0}
+.ouser b{font-size:12px;font-weight:700;display:block}
+.ouser small{font-size:10px;color:rgba(255,255,255,.5)}
+
+.omain{background:#F5F9FC;display:flex;flex-direction:column;min-width:0}
+.otop{
+  display:flex;align-items:center;gap:14px;padding:15px 22px;background:#fff;border-bottom:1px solid var(--line);
+}
+.otop h2{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.otop .ot-sub{font-size:11.5px;color:var(--mute);margin-top:2px;font-weight:500}
+.osearch{
+  margin-left:auto;display:flex;align-items:center;gap:9px;background:#F2F7FA;border:1px solid var(--line);
+  border-radius:10px;padding:8px 13px;font-size:12px;color:var(--mute);min-width:210px;font-weight:600;
+}
+.osearch svg{width:14px;height:14px}
+.obell{position:relative;width:36px;height:36px;border-radius:10px;background:#F2F7FA;border:1px solid var(--line);display:grid;place-items:center;color:var(--slate)}
+.obell svg{width:16px;height:16px}
+.obell i{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--bad);border:2px solid #fff}
+.oscroll{flex:1;overflow-y:auto;padding:20px 22px 30px;max-height:706px}
+.opage{display:none;animation:viewIn .32s cubic-bezier(.16,1,.3,1)}
+.opage.active{display:block}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
+.kpi{
+  background:#fff;border:1px solid var(--line-2);border-radius:var(--r);padding:15px;
+  box-shadow:var(--sh-1);position:relative;overflow:hidden;transition:.24s cubic-bezier(.4,0,.2,1);
+}
+.kpi:hover{transform:translateY(-3px);box-shadow:var(--sh-2)}
+.kpi .k-ico{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:11px;
+}
+.kpi .k-ico svg{width:17px;height:17px}
+.kpi b{font-size:27px;font-weight:800;letter-spacing:-.03em;line-height:1;display:block;font-variant-numeric:tabular-nums}
+.kpi span{font-size:11px;color:var(--mute);font-weight:700;display:block;margin-top:5px}
+.kpi .k-tr{font-size:10.5px;font-weight:700;margin-top:8px;display:flex;align-items:center;gap:4px}
+.kpi .k-tr svg{width:11px;height:11px}
+.tr-up{color:var(--ok)}.tr-dn{color:var(--bad)}.tr-fl{color:var(--mute)}
+.i-blue{background:#E8F6FD;color:var(--blue-d)}
+.i-green{background:var(--ok-bg);color:var(--ok)}
+.i-amber{background:var(--warn-bg);color:var(--warn)}
+.i-red{background:var(--bad-bg);color:var(--bad)}
+.i-navy{background:#EAEAF5;color:var(--navy)}
+
+.ogrid{display:grid;gap:12px;margin-top:12px}
+.g-2-1{grid-template-columns:1.55fr 1fr}
+.g-1-1{grid-template-columns:1fr 1fr}
+@media(max-width:1080px){.g-2-1,.g-1-1{grid-template-columns:1fr}}
+
+.card{background:#fff;border:1px solid var(--line-2);border-radius:var(--r);box-shadow:var(--sh-1);overflow:hidden}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line-2)}
+.card-h h3{font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+.card-h .ch-sub{font-size:10.5px;color:var(--mute);font-weight:600;margin-top:2px}
+.card-h .ch-act{margin-left:auto;display:flex;gap:6px;align-items:center}
+.card-b{padding:16px}
+.card-b.tight{padding:8px 16px 14px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);position:relative;flex-shrink:0}
+.live-dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--ok);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.6);opacity:0}}
+
+/* map */
+.mapbox{position:relative;background:linear-gradient(170deg,#F0F9FE,#E2F1FA);border-radius:12px;overflow:hidden}
+.mapbox svg{display:block;width:100%;height:auto}
+.mp{cursor:pointer;transition:.2s}
+.mp circle.core{transition:.2s}
+.mp:hover circle.core{r:7}
+.mp.pulsing circle.halo{animation:mapPulse 1.6s infinite}
+@keyframes mapPulse{0%{r:5;opacity:.7}100%{r:16;opacity:0}}
+.maptip{
+  position:absolute;pointer-events:none;background:var(--navy);color:#fff;border-radius:9px;
+  padding:8px 11px;font-size:11px;font-weight:600;box-shadow:var(--sh-2);opacity:0;transition:.16s;
+  transform:translate(-50%,-118%);white-space:nowrap;z-index:5;
+}
+.maptip.on{opacity:1}
+.maptip b{display:block;font-size:12px;font-weight:800;margin-bottom:3px}
+.maptip .mt-r{display:flex;gap:8px;font-size:10px;color:rgba(255,255,255,.7);margin-top:3px}
+.maplegend{display:flex;flex-wrap:wrap;gap:12px;margin-top:11px;font-size:10.5px;color:var(--slate);font-weight:700}
+.maplegend i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+
+/* live feed */
+.feed{max-height:320px;overflow-y:auto}
+.feed-item{
+  display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line-2);position:relative;
+}
+.feed-item:last-child{border:0}
+.feed-item.fresh{animation:feedIn .5s cubic-bezier(.2,1.1,.4,1)}
+@keyframes feedIn{from{opacity:0;transform:translateX(-14px);background:#E8F6FD}to{opacity:1;transform:none}}
+.feed-item .fi-ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex-shrink:0}
+.feed-item .fi-ico svg{width:14px;height:14px}
+.feed-item .fi-b{flex:1;min-width:0}
+.feed-item p{font-size:12px;line-height:1.45}
+.feed-item p b{font-weight:700}
+.feed-item small{font-size:10px;color:var(--mute);font-weight:600;display:flex;align-items:center;gap:6px;margin-top:3px}
+.new-pill{background:var(--blue);color:#fff;font-size:8.5px;font-weight:800;padding:2px 6px;border-radius:99px;letter-spacing:.06em}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{
+  text-align:left;font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--mute);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.tbl td{padding:11px 10px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.tbl tr:last-child td{border:0}
+.tbl tbody tr{transition:.14s;cursor:pointer}
+.tbl tbody tr:hover{background:#F4FAFD}
+.tbl tbody tr.fresh{background:#E8F6FD;animation:feedIn .5s}
+.tbl .t-name{font-weight:700}
+.tbl .t-sub{font-size:10.5px;color:var(--mute);font-weight:600;margin-top:2px}
+.val{font-weight:800;font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:7px;display:inline-block;font-size:12px}
+.v-ok{background:var(--ok-bg);color:var(--ok)}
+.v-warn{background:var(--warn-bg);color:var(--warn)}
+.v-bad{background:var(--bad-bg);color:var(--bad)}
+.v-neutral{background:#EFF5FA;color:var(--slate)}
+.avat{width:26px;height:26px;border-radius:8px;display:inline-grid;place-items:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0}
+.who{display:flex;align-items:center;gap:8px;font-weight:600;font-size:12px}
+
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.fchip{
+  padding:7px 13px;border-radius:99px;font-size:11.5px;font-weight:700;
+  background:#fff;border:1px solid var(--line);color:var(--slate);transition:.18s;
+}
+.fchip:hover{border-color:#BFD8E8;color:var(--navy)}
+.fchip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fchip .fc-n{opacity:.6;margin-left:5px;font-size:10.5px}
+
+/* CRM kanban */
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:1100px){.kanban{grid-template-columns:repeat(2,1fr)}}
+.kcol{background:#EEF4F9;border-radius:var(--r);padding:11px;border:1.5px solid transparent;transition:.2s;min-height:180px}
+.kcol.over{border-color:var(--blue);background:#E4F4FC}
+.kcol-h{display:flex;align-items:center;gap:8px;padding:2px 4px 11px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--slate)}
+.kcol-h i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.kcol-h .kn{margin-left:auto;background:#fff;color:var(--slate);border-radius:99px;padding:2px 8px;font-size:10.5px;letter-spacing:0}
+.kcard{
+  background:#fff;border-radius:12px;padding:12px;margin-bottom:8px;box-shadow:var(--sh-1);
+  border:1px solid var(--line-2);cursor:grab;transition:.2s cubic-bezier(.4,0,.2,1);position:relative;
+}
+.kcard:hover{transform:translateY(-2px);box-shadow:var(--sh-2)}
+.kcard:active{cursor:grabbing}
+.kcard.dragging{opacity:.4;transform:rotate(2deg) scale(.98)}
+.kcard h4{font-size:12.5px;font-weight:700;letter-spacing:-.01em;line-height:1.3;padding-right:20px}
+.kcard .kc-loc{font-size:10.5px;color:var(--mute);font-weight:600;margin-top:4px;display:flex;align-items:center;gap:4px}
+.kcard .kc-loc svg{width:10px;height:10px}
+.kcard .kc-meta{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.kcard .kc-foot{display:flex;align-items:center;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line-2)}
+.kcard .kc-foot .k-money{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--navy)}
+.kcard .kc-grip{position:absolute;top:12px;right:10px;color:#CBD9E4}
+.kcard .kc-grip svg{width:13px;height:13px}
+
+/* modal */
+.modal-bg{
+  position:fixed;inset:0;background:rgba(15,32,48,.55);backdrop-filter:blur(4px);
+  z-index:200;display:none;align-items:center;justify-content:center;padding:24px;
+}
+.modal-bg.on{display:flex;animation:viewIn .25s}
+.modal{
+  background:#fff;border-radius:20px;width:100%;max-width:800px;max-height:86vh;
+  overflow:hidden;box-shadow:var(--sh-3);display:flex;flex-direction:column;
+  animation:modalIn .34s cubic-bezier(.2,1.1,.35,1);
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.modal-hero{
+  padding:20px 24px;background:linear-gradient(135deg,var(--navy),#252455);color:#fff;position:relative;overflow:hidden;
+}
+.modal-hero::after{content:"";position:absolute;right:-30px;top:-70px;width:220px;height:220px;background:radial-gradient(circle,rgba(20,172,227,.35),transparent 68%)}
+.modal-hero .mh-top{display:flex;align-items:flex-start;gap:14px;position:relative;z-index:2}
+.modal-hero .mh-av{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--blue),#0A5F87);display:grid;place-items:center;font-size:17px;font-weight:800;flex-shrink:0}
+.modal-hero h3{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.modal-hero .mh-sub{font-size:12px;color:rgba(255,255,255,.65);margin-top:4px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.modal-hero .mh-sub span{display:flex;align-items:center;gap:5px}
+.modal-hero .mh-sub svg{width:12px;height:12px}
+.modal-x{margin-left:auto;width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.14);display:grid;place-items:center;transition:.16s;position:relative;z-index:2}
+.modal-x:hover{background:rgba(255,255,255,.26)}
+.modal-x svg{width:15px;height:15px}
+.mtabs{display:flex;gap:2px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.mtab{padding:13px 14px;font-size:12.5px;font-weight:700;color:var(--mute);border-bottom:2.5px solid transparent;white-space:nowrap;transition:.18s}
+.mtab:hover{color:var(--navy)}
+.mtab.on{color:var(--blue-d);border-color:var(--blue)}
+.modal-b{padding:20px 24px 26px;overflow-y:auto;flex:1;background:#F8FBFD}
+.mpane{display:none}
+.mpane.on{display:block;animation:viewIn .26s}
+.infogrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.infocell{background:#fff;border:1px solid var(--line-2);border-radius:12px;padding:12px 13px}
+.infocell span{font-size:9.5px;color:var(--mute);font-weight:800;text-transform:uppercase;letter-spacing:.06em;display:block}
+.infocell b{font-size:13.5px;font-weight:700;margin-top:4px;display:block;letter-spacing:-.01em}
+.infocell b.link{color:var(--blue-d)}
+
+/* timeline */
+.tline{position:relative;padding-left:26px}
+.tline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl-item{position:relative;padding:0 0 18px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{
+  content:"";position:absolute;left:-22px;top:4px;width:11px;height:11px;border-radius:50%;
+  background:#fff;border:2.5px solid var(--blue);
+}
+.tl-item.ok::before{border-color:var(--ok)}
+.tl-item.warn::before{border-color:var(--warn)}
+.tl-item.bad::before{border-color:var(--bad)}
+.tl-item .tl-d{font-size:10px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.tl-item .tl-t{font-size:13px;font-weight:700;margin-top:3px}
+.tl-item .tl-x{font-size:11.5px;color:var(--slate);margin-top:3px;line-height:1.5}
+
+/* operarios */
+.op-card{
+  background:#fff;border:1px solid var(--line-2);border-radius:var(--r);padding:15px;box-shadow:var(--sh-1);
+  display:flex;flex-direction:column;gap:12px;transition:.22s;
+}
+.op-card:hover{box-shadow:var(--sh-2);transform:translateY(-2px)}
+.op-head{display:flex;align-items:center;gap:11px}
+.op-head .avat{width:40px;height:40px;border-radius:12px;font-size:14px}
+.op-head b{font-size:14px;font-weight:800;letter-spacing:-.01em;display:block}
+.op-head small{font-size:11px;color:var(--mute);font-weight:600}
+.op-head .op-live{margin-left:auto;font-size:10px;font-weight:800;padding:4px 9px;border-radius:99px;display:flex;align-items:center;gap:5px}
+.bar{height:7px;border-radius:99px;background:#EAF1F6;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),var(--blue-d));transition:width .8s cubic-bezier(.4,0,.2,1)}
+.op-pools{display:flex;flex-wrap:wrap;gap:5px}
+.op-pool{
+  font-size:10.5px;font-weight:700;background:#F2F7FA;border:1px solid var(--line-2);
+  border-radius:8px;padding:5px 8px;color:var(--slate);display:flex;align-items:center;gap:5px;
+}
+.op-pool i{width:6px;height:6px;border-radius:50%}
+
+/* chart */
+.chartbox{position:relative}
+.chartbox svg{display:block;width:100%;height:auto;overflow:visible}
+.c-grid{stroke:var(--line-2);stroke-width:1}
+.c-lbl{font-size:9px;fill:var(--mute);font-weight:700;font-family:var(--ff)}
+.c-band{fill:#12A150;opacity:.09}
+.c-line{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.c-dot{stroke:#fff;stroke-width:2}
+.c-area{opacity:.13}
+
+/* ============================================================
+   VIEW 3 · SINCRONIZACIÓN  ·  VIEW 4 · INSTALACIÓN
+   ============================================================ */
+.panel{
+  background:#fff;border:1px solid var(--line-2);border-radius:var(--r-lg);
+  padding:26px;box-shadow:var(--sh-1);
+}
+.syncdiag{position:relative;background:linear-gradient(170deg,#F4FAFD,#E9F4FA);border-radius:18px;padding:10px}
+.syncdiag svg{display:block;width:100%;height:auto;overflow:visible}
+.sd-node{fill:#fff;stroke:var(--line);stroke-width:1.5}
+.sd-node.act{stroke:var(--blue);stroke-width:2.5}
+.sd-t{font-family:var(--ff);font-weight:800;font-size:13px;fill:var(--navy)}
+.sd-s{font-family:var(--ff);font-weight:600;font-size:10.5px;fill:var(--mute)}
+.sd-path{fill:none;stroke:#C9DEEB;stroke-width:2.5;stroke-dasharray:7 6}
+.sd-flow{stroke-dashoffset:0;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.pkt{opacity:0}
+
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px}
+@media(max-width:900px){.steps3{grid-template-columns:1fr}}
+.step{background:#fff;border:1px solid var(--line-2);border-radius:var(--r-lg);padding:20px;box-shadow:var(--sh-1);position:relative;overflow:hidden}
+.step .s-n{
+  width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--blue-d));
+  color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(20,172,227,.35);
+}
+.step h3{font-size:15px;font-weight:800;margin-top:14px;letter-spacing:-.01em}
+.step p{font-size:12.5px;color:var(--slate);line-height:1.6;margin-top:7px}
+.minifone{
+  margin-top:16px;background:linear-gradient(160deg,#2A2A38,#101018);border-radius:22px;padding:7px;
+  box-shadow:var(--sh-2);max-width:190px;
+}
+.minifone .mf-scr{background:#F4FAFD;border-radius:17px;overflow:hidden;height:220px;position:relative}
+.mf-bar{height:22px;background:#fff;display:flex;align-items:center;padding:0 9px;font-size:8px;font-weight:700;color:var(--slate);gap:5px;border-bottom:1px solid var(--line-2)}
+.mf-url{flex:1;background:#F2F7FA;border-radius:99px;padding:2px 7px;font-size:7px;color:var(--mute);overflow:hidden;white-space:nowrap}
+.mf-sheet{
+  position:absolute;left:6px;right:6px;bottom:6px;background:#fff;border-radius:13px;
+  box-shadow:0 -6px 22px rgba(0,0,0,.14);padding:10px;
+}
+.mf-sheet .mfs-row{display:flex;align-items:center;gap:7px;padding:6px 0;font-size:8.5px;font-weight:700;border-bottom:1px solid var(--line-2)}
+.mf-sheet .mfs-row:last-child{border:0}
+.mf-sheet .mfs-row.hl{color:var(--blue-d)}
+.mf-sheet .mfs-ic{width:17px;height:17px;border-radius:5px;background:#EFF6FA;display:grid;place-items:center;flex-shrink:0}
+.mf-sheet .mfs-ic svg{width:9px;height:9px}
+.mf-home{position:absolute;inset:0;background:linear-gradient(165deg,#0EA0D8,#0A5F87);padding:14px 10px}
+.mf-apps{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.mf-app{aspect-ratio:1;border-radius:11px;background:rgba(255,255,255,.18)}
+.mf-app.real{background:#fff;display:grid;place-items:center;padding:4px;box-shadow:0 5px 14px rgba(0,0,0,.25)}
+.mf-app.real.pop{animation:appPop .55s cubic-bezier(.2,1.4,.4,1) .25s both}
+@keyframes appPop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.mf-app.real img{width:100%}
+.mf-lbl{font-size:6.5px;color:#fff;text-align:center;font-weight:700;margin-top:3px}
+
+.cmp{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.cmp th{text-align:left;padding:12px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);border-bottom:2px solid var(--line)}
+.cmp th:nth-child(2){color:var(--blue-d)}
+.cmp td{padding:13px 12px;border-bottom:1px solid var(--line-2)}
+.cmp td:first-child{font-weight:700;font-size:12.5px}
+.cmp td:nth-child(2){background:#F4FAFD}
+.cmp .yes{color:var(--ok);font-weight:700;display:flex;align-items:center;gap:7px;font-size:12.5px}
+.cmp .no{color:var(--mute);display:flex;align-items:center;gap:7px;font-size:12.5px}
+.cmp svg{width:15px;height:15px;flex-shrink:0}
+
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+@media(max-width:900px){.faq{grid-template-columns:1fr}}
+.faq-i{background:#fff;border:1px solid var(--line-2);border-radius:var(--r);padding:16px;box-shadow:var(--sh-1)}
+.faq-i h4{font-size:13px;font-weight:800;display:flex;gap:9px;align-items:flex-start;letter-spacing:-.01em}
+.faq-i h4 svg{width:16px;height:16px;color:var(--blue);flex-shrink:0;margin-top:1px}
+.faq-i p{font-size:12.5px;color:var(--slate);line-height:1.6;margin-top:8px;padding-left:25px}
+
+.cta{
+  margin-top:26px;background:linear-gradient(135deg,var(--navy),#252455);border-radius:var(--r-lg);
+  padding:32px;color:#fff;position:relative;overflow:hidden;text-align:center;
+}
+.cta::after{content:"";position:absolute;left:50%;top:-140px;width:420px;height:420px;transform:translateX(-50%);background:radial-gradient(circle,rgba(20,172,227,.32),transparent 68%)}
+.cta h3{font-size:23px;font-weight:800;letter-spacing:-.02em;position:relative;z-index:2}
+.cta .claim{font-family:'Cookie',cursive;font-size:34px;color:var(--blue-l);position:relative;z-index:2;line-height:1.1;margin-top:2px}
+.cta p{font-size:13.5px;color:rgba(255,255,255,.72);max-width:560px;margin:12px auto 0;line-height:1.65;position:relative;z-index:2}
+.cta-actions{display:flex;gap:10px;justify-content:center;margin-top:22px;position:relative;z-index:2;flex-wrap:wrap}
+
+/* ============================================================
+   TOUR · TOASTS · SPOTLIGHT
+   ============================================================ */
+.spot{
+  position:fixed;border-radius:16px;pointer-events:none;z-index:150;
+  box-shadow:0 0 0 4px rgba(20,172,227,.55),0 0 0 9999px rgba(15,32,48,.5);
+  transition:all .45s cubic-bezier(.22,1,.36,1);opacity:0;
+}
+.spot.on{opacity:1}
+.tourbox{
+  position:fixed;z-index:160;bottom:26px;left:50%;transform:translateX(-50%) translateY(140%);
+  width:min(520px,calc(100vw - 32px));
+  background:linear-gradient(150deg,var(--navy),#141330);color:#fff;border-radius:18px;
+  padding:18px 20px;box-shadow:var(--sh-3);transition:transform .45s cubic-bezier(.2,1,.3,1);
+}
+.tourbox.on{transform:translateX(-50%) translateY(0)}
+.tourbox .tb-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.tourbox .tb-step{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--blue-l)}
+.tourbox .tb-x{margin-left:auto;color:rgba(255,255,255,.45);font-size:11px;font-weight:700}
+.tourbox .tb-x:hover{color:#fff}
+.tourbox h4{font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+.tourbox p{font-size:12.5px;color:rgba(255,255,255,.72);line-height:1.6;margin-top:6px}
+.tourbox .tb-act{display:flex;align-items:center;gap:9px;margin-top:15px}
+.tb-prog{flex:1;height:4px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden}
+.tb-prog i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .4s}
+
+#toasts{position:fixed;right:20px;bottom:20px;z-index:300;display:flex;flex-direction:column;gap:9px;align-items:flex-end}
+.toast{
+  display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);
+  border-radius:13px;padding:12px 15px;box-shadow:var(--sh-2);font-size:12.5px;font-weight:600;
+  animation:toastIn .38s cubic-bezier(.2,1.2,.4,1);max-width:340px;
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.toast.out{animation:toastOut .3s forwards}
+@keyframes toastOut{to{opacity:0;transform:translateX(40px)}}
+.toast .t-i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex-shrink:0}
+.toast .t-i svg{width:15px;height:15px}
+.toast b{display:block;font-weight:800;font-size:12.5px}
+.toast small{color:var(--mute);font-size:11px;font-weight:600}
+
+.hl-pulse{animation:hlp 1.6s cubic-bezier(.4,0,.2,1) 2}
+@keyframes hlp{0%,100%{box-shadow:0 0 0 0 rgba(20,172,227,0)}40%{box-shadow:0 0 0 6px rgba(20,172,227,.28)}}
+
+/* footer */
+.demo-foot{
+  text-align:center;padding:26px 20px 40px;font-size:11.5px;color:var(--mute);font-weight:600;line-height:1.7;
+}
+.demo-foot b{color:var(--navy);font-weight:800}
+.demo-foot .nx{color:var(--blue-d)}
+</style>
+</head>
+<body>
+
+<!-- ==========================================================
+     ICONOS
+     ========================================================== -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7 6.4 9.5a7.5 7.5 0 1 0 11.2 0Z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></symbol>
+<symbol id="i-wifioff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 2 20 20M8.5 16.4a5 5 0 0 1 7 0M5 12.6a10 10 0 0 1 5.2-2.5M1.4 9a16 16 0 0 1 5-3.3M22.6 9a16 16 0 0 0-9.9-3.9M19 12.6a10 10 0 0 0-2.4-1.6M12 20h.01"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8M8 17l4-4 4 4"/><path d="M20.9 16.4A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.2"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+<symbol id="i-cog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.1 14.2a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.8-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7h-.2a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 2.7-1.1v-.2a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.8 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1Z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
+<symbol id="i-call" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.1a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 3-4 4 3 5-7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.7l-12-7.5A1 1 0 0 0 7 4.5Z"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+<symbol id="i-temp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V4a2 2 0 1 0-4 0v10.8a4 4 0 1 0 4 0Z"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L4.6 18a2 2 0 0 0 1.7 3h11.4a2 2 0 0 0 1.7-3L14 9.5V3"/><path d="M7 15h10"/></symbol>
+<symbol id="i-brush" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.1 11.1 17 3.2a2.8 2.8 0 0 1 4 4l-7.9 7.9"/><path d="M11 13a3 3 0 0 0-4 0c-1.5 1.5-.5 4-3 5 1.5 2 5.5 2.5 7.5.5a3 3 0 0 0-.5-5.5Z"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-euro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6.5A7 7 0 0 0 8 9a8 8 0 0 0 0 6 7 7 0 0 0 10 2.5M4 10h8M4 14h8"/></symbol>
+<symbol id="i-grip" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></symbol>
+<symbol id="i-build" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01M12 6h.01M12 10h.01M12 14h.01"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h6a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></symbol>
+</svg>
+
+<!-- ==========================================================
+     BARRA SUPERIOR
+     ========================================================== -->
+<header class="topbar">
+  <div class="brand">
+    <img src="logo.png" alt="Familypool">
+    <div class="brand-sep"></div>
+    <span class="badge-demo">Demo interactiva</span>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-view="app"><svg><use href="#i-phone"/></svg><span>App del operario</span></button>
+    <button class="tab" data-view="office"><svg><use href="#i-grid"/></svg><span>Panel de oficina</span></button>
+    <button class="tab" data-view="sync"><svg><use href="#i-refresh"/></svg><span>Sincronización</span></button>
+    <button class="tab" data-view="install"><svg><use href="#i-dl"/></svg><span>Instalación</span></button>
+  </nav>
+
+  <div class="topbar-actions">
+    <button class="btn btn-ghost btn-sm" id="btnReset"><svg><use href="#i-refresh"/></svg>Reiniciar</button>
+    <button class="btn btn-primary" id="btnTour"><svg><use href="#i-play"/></svg>Tour guiado</button>
+  </div>
+</header>
+
+<!-- ==========================================================
+     VISTA 1 · APP DEL OPERARIO
+     ========================================================== -->
+<section class="view active" id="view-app">
+<div class="wrap">
+  <div class="view-head">
+    <div class="eyebrow">Lo que ve el operario en la calle</div>
+    <h1 class="view-title">Una app en el móvil que <em>se rellena en 40 segundos</em> por piscina.</h1>
+    <p class="view-sub">Tocad la pantalla: es interactiva de verdad. El operario abre su ruta del día, entra en la piscina, marca el pH y el resto de parámetros, el cliente firma y listo. <b>Cada operario solo ve las piscinas que tiene asignadas.</b></p>
+  </div>
+
+  <div class="stage">
+
+    <!-- ---------- columna izquierda: anotaciones ---------- -->
+    <div class="col-l">
+      <div class="note-card" data-note="1">
+        <h4><span class="nn">1</span> Su ruta, solo la suya</h4>
+        <p>Toni entra y ve <b>las 7 piscinas que le tocan hoy</b>, ordenadas por hora y zona. No ve las de Marc ni las del resto. La oficina decide quién ve qué.</p>
+        <div class="arrow-r"></div>
+      </div>
+      <div class="note-card" data-note="2">
+        <h4><span class="nn">2</span> Cero escribir a mano</h4>
+        <p>El pH se marca <b>deslizando</b>, no tecleando. Si se sale de rango la app avisa <b>al momento</b> y propone la dosis de corrección. Menos errores y menos llamadas a la oficina.</p>
+        <div class="arrow-r"></div>
+      </div>
+      <div class="note-card" data-note="3">
+        <h4><span class="nn">3</span> Firma y foto in situ</h4>
+        <p>El cliente firma en la pantalla con el dedo y se adjunta foto del vaso. Queda todo <b>fechado, con hora y ubicación</b>: fin del "esta semana no vinisteis".</p>
+        <div class="arrow-r"></div>
+      </div>
+      <div class="note-card" data-note="4">
+        <h4><span class="nn">4</span> Campos a vuestra medida</h4>
+        <p>Los parámetros que veis son un ejemplo. <b>Cuando nos paséis los definitivos</b> los montamos tal cual: añadir, quitar o reordenar campos es cuestión de minutos y sin reinstalar nada en los móviles.</p>
+        <div class="arrow-r"></div>
+      </div>
+    </div>
+
+    <!-- ---------- el móvil ---------- -->
+    <div class="phone-wrap">
+      <div class="phone" id="phone">
+        <div class="phone-screen">
+          <div class="notch"></div>
+          <div class="statusbar">
+            <span id="sbTime">11:04</span>
+            <span class="sb-r">
+              <span class="sb-ico" id="sbNet"><svg><use href="#i-wifi"/></svg></span>
+              <span style="font-size:11px">84%</span>
+            </span>
+          </div>
+
+          <div class="screens" id="screens">
+
+            <!-- ===== LOGIN ===== -->
+            <div class="screen active" id="s-login">
+              <div class="login">
+                <svg class="wave" style="bottom:0" viewBox="0 0 400 100" preserveAspectRatio="none"><path fill="rgba(255,255,255,.18)" d="M0,60 C60,20 120,90 200,55 C280,20 340,80 400,45 L400,100 L0,100 Z"/></svg>
+                <svg class="wave" style="bottom:-14px" viewBox="0 0 400 100" preserveAspectRatio="none"><path fill="rgba(255,255,255,.12)" d="M0,45 C80,80 140,15 220,50 C300,85 350,30 400,60 L400,100 L0,100 Z"/></svg>
+                <div class="login-logo"><img src="logo.png" alt="Familypool"></div>
+                <h2>Área de operarios</h2>
+                <p>Mantenimiento de piscinas</p>
+                <div class="login-claim">no worries, be happy!</div>
+                <div class="login-form">
+                  <div class="login-input"><svg><use href="#i-user"/></svg> toni.ramis</div>
+                  <div class="login-input"><svg><use href="#i-lock"/></svg> ••••••••</div>
+                  <button class="login-btn" data-go="s-ruta">Entrar</button>
+                </div>
+                <div class="login-foot">v1.0 · demo · Familypool Mallorca</div>
+              </div>
+            </div>
+
+            <!-- ===== RUTA DEL DÍA ===== -->
+            <div class="screen" id="s-ruta">
+              <div class="appbar grad">
+                <div class="route-head">
+                  <div class="greet">
+                    Buenos días,
+                    <strong id="opName">Toni Ramis</strong>
+                    <span style="font-size:11px;opacity:.8">Jueves, 27 de agosto</span>
+                  </div>
+                  <div class="ring">
+                    <svg width="60" height="60" viewBox="0 0 60 60">
+                      <circle cx="30" cy="30" r="25" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="6"/>
+                      <circle id="ringProg" cx="30" cy="30" r="25" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="157" stroke-dashoffset="90" style="transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1)"/>
+                    </svg>
+                    <div class="ring-txt" id="ringTxt">3/7</div>
+                  </div>
+                </div>
+              </div>
+              <div class="route-stats">
+                <div class="rstat"><b id="stDone">3</b><span>Hechas</span></div>
+                <div class="rstat"><b id="stLeft">4</b><span>Pendientes</span></div>
+                <div class="rstat"><b id="stAlert" style="color:var(--bad)">1</b><span>Avisos</span></div>
+              </div>
+              <div class="screen-body scroll" style="padding-top:6px">
+                <div class="list-label"><span id="zoneTxt">Ruta de hoy · Llucmajor–Palma</span><span id="kmTxt">42 km</span></div>
+                <div id="routeList"></div>
+                <div style="text-align:center;padding:18px 10px 4px;color:var(--mute);font-size:10.5px;font-weight:600;line-height:1.5">
+                  Última sincronización con oficina<br><b id="lastSync" style="color:var(--slate)">hace 4 minutos</b>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== FICHA DE PISCINA ===== -->
+            <div class="screen" id="s-piscina">
+              <div class="appbar plain" style="padding-top:10px">
+                <button class="ab-back" data-go="s-ruta"><svg><use href="#i-left"/></svg></button>
+                <div>
+                  <div class="ab-title" id="pdName">—</div>
+                  <div class="ab-sub" style="color:var(--mute)" id="pdAddr">—</div>
+                </div>
+              </div>
+              <div class="screen-body scroll">
+                <div class="pool-hero">
+                  <svg class="wv" viewBox="0 0 340 130" preserveAspectRatio="none">
+                    <path fill="rgba(255,255,255,.14)" d="M0,70 C50,40 90,95 150,68 C210,42 260,90 340,60 L340,130 L0,130 Z"/>
+                    <path fill="rgba(255,255,255,.10)" d="M0,90 C60,65 110,110 175,85 C240,60 290,105 340,82 L340,130 L0,130 Z"/>
+                  </svg>
+                  <div class="ph-tag" id="pdTag">Piscina</div>
+                  <div class="ph-cam"><svg><use href="#i-cam"/></svg> Última foto</div>
+                </div>
+
+                <div class="dgrid">
+                  <div class="dcell"><span>Volumen</span><b id="pdVol">—</b></div>
+                  <div class="dcell"><span>Tratamiento</span><b id="pdTrat">—</b></div>
+                  <div class="dcell"><span>Último pH</span><b id="pdPh">—</b></div>
+                  <div class="dcell"><span>Última visita</span><b id="pdLast">—</b></div>
+                  <div class="dcell full"><span>Cliente</span><b id="pdClient">—</b></div>
+                </div>
+
+                <div class="alertbox ab-blue" id="pdNote" style="margin-top:12px">
+                  <svg><use href="#i-alert"/></svg>
+                  <div><b>Nota de la oficina</b><span id="pdNoteTxt">—</span></div>
+                </div>
+
+                <div class="mini-chart">
+                  <h5>Evolución del pH</h5>
+                  <div class="mc-sub">Últimas 6 visitas · franja verde = rango ideal</div>
+                  <div id="pdChart"></div>
+                </div>
+
+                <div class="mini-chart" style="margin-top:9px">
+                  <h5 style="margin-bottom:8px">Últimos partes</h5>
+                  <div id="pdHist"></div>
+                </div>
+              </div>
+              <div class="savebar">
+                <button class="savebtn btn-block" style="justify-content:center;flex:1" data-go="s-parte">
+                  <svg><use href="#i-clip"/></svg> Iniciar mantenimiento
+                </button>
+              </div>
+            </div>
+
+            <!-- ===== PARTE DE MANTENIMIENTO ===== -->
+            <div class="screen" id="s-parte">
+              <div class="appbar plain" style="padding-top:10px">
+                <button class="ab-back" data-go="s-piscina"><svg><use href="#i-left"/></svg></button>
+                <div>
+                  <div class="ab-title">Parte de mantenimiento</div>
+                  <div class="ab-sub" style="color:var(--mute)" id="ptName">—</div>
+                </div>
+              </div>
+              <div class="screen-body scroll" id="parteBody">
+
+                <div class="sect">
+                  <div class="sect-t">Análisis del agua</div>
+
+                  <div class="fcard" id="fPh">
+                    <div class="fc-head">
+                      <label>pH</label>
+                      <span class="fc-ideal">Ideal 7,2 – 7,6</span>
+                    </div>
+                    <div class="bigval">
+                      <b id="phVal">7,4</b><span>pH</span>
+                      <span class="delta" id="phDelta">igual que la última visita</span>
+                    </div>
+                    <div class="rangebar rb-ph"><div class="rb-ideal" style="left:40%;right:27%"></div></div>
+                    <input type="range" id="phRange" min="6" max="9" step="0.1" value="7.4">
+                    <div class="scale-lbl"><span>6,0</span><span>7,5</span><span>9,0</span></div>
+                    <div id="phAlert"></div>
+                  </div>
+
+                  <div class="fcard">
+                    <div class="fc-head">
+                      <label>Cloro libre</label>
+                      <span class="fc-ideal">Ideal 0,6 – 1,8 ppm</span>
+                    </div>
+                    <div class="bigval"><b id="clVal">1,2</b><span>ppm</span></div>
+                    <div class="rangebar rb-cl"><div class="rb-ideal" style="left:20%;right:40%"></div></div>
+                    <input type="range" id="clRange" min="0" max="3" step="0.1" value="1.2">
+                    <div class="scale-lbl"><span>0</span><span>1,5</span><span>3,0</span></div>
+                    <div id="clAlert"></div>
+                  </div>
+
+                  <div class="fcard" id="fSal" style="display:none">
+                    <div class="fc-head">
+                      <label>Sal <span style="font-size:9px;background:#E8F6FD;color:var(--blue-d);padding:2px 6px;border-radius:5px;margin-left:4px">solo salinas</span></label>
+                      <span class="fc-ideal">4,0 – 5,0 g/L</span>
+                    </div>
+                    <div class="bigval"><b id="saVal">4,6</b><span>g/L</span></div>
+                    <div class="rangebar rb-sa"><div class="rb-ideal" style="left:40%;right:40%"></div></div>
+                    <input type="range" id="saRange" min="2" max="7" step="0.1" value="4.6">
+                    <div class="scale-lbl"><span>2,0</span><span>4,5</span><span>7,0</span></div>
+                    <div id="saAlert"></div>
+                  </div>
+
+                  <div class="fcard">
+                    <div class="fc-head" style="margin-bottom:8px"><label>Temperatura del agua</label></div>
+                    <div class="bigval" style="margin-bottom:6px"><b id="tpVal" style="font-size:30px">27</b><span>°C</span></div>
+                    <input type="range" id="tpRange" min="12" max="34" step="1" value="27">
+                  </div>
+
+                  <div class="fcard">
+                    <div class="fc-head" style="margin-bottom:9px"><label>Transparencia del agua</label></div>
+                    <div class="seg" id="segTrans">
+                      <button data-v="buena" class="on g">Buena</button>
+                      <button data-v="regular">Regular</button>
+                      <button data-v="turbia">Turbia</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sect">
+                  <div class="sect-t">Trabajos realizados</div>
+                  <div class="fcard">
+                    <div class="chk-row"><div class="cr-ico"><svg><use href="#i-brush"/></svg></div><span>Cestas de skimmers</span><div class="sw on" data-chk></div></div>
+                    <div class="chk-row"><div class="cr-ico"><svg><use href="#i-refresh"/></svg></div><span>Prefiltro de bomba</span><div class="sw on" data-chk></div></div>
+                    <div class="chk-row"><div class="cr-ico"><svg><use href="#i-drop"/></svg></div><span>Fondo aspirado</span><div class="sw" data-chk></div></div>
+                    <div class="chk-row"><div class="cr-ico"><svg><use href="#i-bolt"/></svg></div><span>Lavado de filtro</span><div class="sw" data-chk></div></div>
+                    <div class="chk-row"><div class="cr-ico"><svg><use href="#i-up"/></svg></div><span>Nivel de agua correcto</span><div class="sw on" data-chk></div></div>
+                  </div>
+                </div>
+
+                <div class="sect">
+                  <div class="sect-t">Productos aplicados</div>
+                  <div class="fcard">
+                    <div class="prods" id="prods">
+                      <button class="prod" data-p="pH- líquido" data-u="L" data-step="0.5">pH- líquido</button>
+                      <button class="prod" data-p="Hipoclorito" data-u="L" data-step="0.5">Hipoclorito</button>
+                      <button class="prod" data-p="Tricloro" data-u="past." data-step="1">Tricloro</button>
+                      <button class="prod" data-p="Antialgas" data-u="L" data-step="0.5">Antialgas</button>
+                      <button class="prod" data-p="Floculante" data-u="kg" data-step="0.5">Floculante</button>
+                      <button class="prod" data-p="Sal" data-u="kg" data-step="25">Sal</button>
+                    </div>
+                    <div class="alertbox ab-blue" style="margin-top:11px">
+                      <svg><use href="#i-euro"/></svg>
+                      <div><b>Consumo enlazado con almacén</b>Lo que marca el operario puede descontar stock y reflejarse en la factura del cliente.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sect">
+                  <div class="sect-t">Evidencias</div>
+                  <div class="fcard">
+                    <div style="font-size:11.5px;font-weight:700;margin-bottom:9px">Fotos de la visita</div>
+                    <div id="photoZone">
+                      <button class="photo-drop" id="photoBtn">
+                        <svg><use href="#i-cam"/></svg>
+                        Hacer foto del vaso
+                      </button>
+                    </div>
+                    <div style="font-size:11.5px;font-weight:700;margin:15px 0 9px">Firma del cliente</div>
+                    <div class="sigpad" id="sigpad">
+                      <div class="sp-line"></div>
+                      <canvas id="sigCanvas"></canvas>
+                      <div class="sp-hint" id="sigHint">
+                        <div><svg style="width:18px;height:18px;display:block;margin:0 auto 5px" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-pen"/></svg>Firme aquí con el dedo</div>
+                      </div>
+                    </div>
+                    <div class="sig-actions">
+                      <small id="sigWho">Ana Bennàssar · presente en la visita</small>
+                      <button class="btn btn-ghost btn-sm" id="sigClear">Borrar</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sect">
+                  <div class="sect-t">Observaciones</div>
+                  <div class="fcard">
+                    <textarea class="note" id="obs" placeholder="Ej.: la tapa del skimmer 2 está rota, aviso a oficina para presupuesto…"></textarea>
+                    <button class="btn btn-ghost btn-sm" id="btnIncid" style="margin-top:9px;width:100%">
+                      <svg style="color:var(--bad)"><use href="#i-alert"/></svg> Abrir incidencia para la oficina
+                    </button>
+                  </div>
+                </div>
+
+                <div class="sect">
+                  <button class="cfg-add" id="cfgAdd">
+                    <svg><use href="#i-plus"/></svg> Aquí van vuestros campos definitivos
+                  </button>
+                </div>
+
+                <div style="height:8px"></div>
+              </div>
+
+              <div class="savebar">
+                <div class="sb-info" id="saveInfo">Se guarda en el móvil<br>y sube solo a la oficina</div>
+                <button class="savebtn" id="btnSave"><svg><use href="#i-cloud"/></svg> <span id="saveTxt">Guardar parte</span></button>
+              </div>
+            </div>
+
+            <!-- ===== CONFIRMACIÓN ===== -->
+            <div class="screen" id="s-ok">
+              <div class="success">
+                <svg class="tick" id="tickSvg" viewBox="0 0 100 100">
+                  <circle class="t-c" cx="50" cy="50" r="45"/>
+                  <path class="t-p" d="M30 52l14 14 26-30"/>
+                </svg>
+                <h3 id="okTitle">Parte guardado</h3>
+                <p id="okText">Comunidad Bahía Azul · 11:04</p>
+                <div class="sync-pill sp-ok" id="okPill"><svg><use href="#i-cloud"/></svg> <span>Sincronizado con la oficina</span></div>
+                <div class="success-actions">
+                  <button class="btn btn-navy btn-block" data-go="s-ruta">Siguiente piscina</button>
+                  <button class="btn btn-ghost btn-block" id="btnSeeOffice">Ver cómo lo recibe la oficina</button>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /screens -->
+        </div>
+      </div>
+
+      <div style="font-size:11px;color:var(--mute);font-weight:600;text-align:center;max-width:340px;line-height:1.5">
+        Prototipo navegable · tocad cualquier elemento
+      </div>
+    </div>
+
+    <!-- ---------- columna derecha: simulador ---------- -->
+    <div class="col-r">
+      <div class="ctrl">
+        <h4><svg><use href="#i-cog"/></svg> Simulador</h4>
+        <p>Probad aquí lo que pasa en la vida real: un sótano de comunidad, una finca de Campos sin cobertura…</p>
+        <div class="ctrl-row">
+          <div class="cr-t">
+            <b>Modo sin cobertura</b>
+            <small>El operario sigue trabajando igual: la app guarda y sube sola al recuperar señal.</small>
+          </div>
+          <div class="sw dark" id="swOffline"></div>
+        </div>
+        <div class="ctrl-row">
+          <div class="cr-t">
+            <b>Ver la app como…</b>
+            <small>Cambiad de operario: la ruta cambia entera.</small>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:-4px" id="opSwitch"></div>
+        <div id="queueBox"></div>
+      </div>
+
+      <div class="note-card" data-note="5">
+        <div class="arrow-l"></div>
+        <h4><span class="nn">5</span> Funciona sin cobertura</h4>
+        <p>Es lo que más rompe estas apps en Mallorca. Esta guarda el parte <b>en el propio móvil</b> y lo sube cuando vuelve la señal. El operario no espera ni pierde datos.</p>
+      </div>
+
+      <div class="note-card" data-note="6">
+        <div class="arrow-l"></div>
+        <h4><span class="nn">6</span> Sincronización tranquila</h4>
+        <p>No hace falta que sea al segundo: sube al cerrar cada parte y cada pocos minutos. Menos batería, menos datos, cero complicaciones.</p>
+      </div>
+
+      <div class="note-card" style="background:linear-gradient(150deg,#E8F6FD,#F4FAFD);border-color:#BFE4F5">
+        <div class="arrow-l"></div>
+        <h4><span class="nn" style="background:var(--blue)">✓</span> Y en la oficina…</h4>
+        <p>Cada parte que guarda el operario aparece <b>en el panel de oficina al momento</b>. Guardad uno y pasad a la pestaña <b>Panel de oficina</b> para verlo llegar.</p>
+        <button class="btn btn-primary btn-sm" style="width:100%;margin-top:11px" data-goview="office">Ver el panel de oficina</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<!-- ==========================================================
+     VISTA 2 · PANEL DE OFICINA
+     ========================================================== -->
+<section class="view" id="view-office">
+<div class="wrap">
+  <div class="view-head">
+    <div class="eyebrow">Lo que ve la oficina</div>
+    <h1 class="view-title">Todas las piscinas, todos los clientes y <em>todo lo que pasa hoy</em>, en una pantalla.</h1>
+    <p class="view-sub">La oficina lo ve todo: el mapa de la isla, quién ha pasado por dónde, qué partes han entrado, qué piscinas están fuera de rango y el CRM con la ficha completa de cada cliente. <b>Es un panel real y navegable</b> — probad a mover una tarjeta de cliente o abrir su ficha.</p>
+  </div>
+
+  <div class="bframe">
+    <div class="bframe-bar">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div class="urlbar"><svg><use href="#i-lock"/></svg> app.familypool.es/oficina</div>
+      <div style="margin-left:auto;font-size:11px;color:var(--mute);font-weight:700">Jueves 27 agosto · 11:06</div>
+    </div>
+
+    <div class="bframe-body">
+      <!-- ---- sidebar ---- -->
+      <aside class="osidebar">
+        <div class="o-brand">
+          <div class="ob-logo"><img src="logo.png" alt="Familypool"></div>
+        </div>
+        <div class="o-lbl">Operación</div>
+        <button class="onav active" data-page="dash"><svg><use href="#i-grid"/></svg><span>Resumen del día</span></button>
+        <button class="onav" data-page="piscinas"><svg><use href="#i-drop"/></svg><span>Piscinas</span></button>
+        <button class="onav" data-page="partes"><svg><use href="#i-clip"/></svg><span>Partes</span><span class="nbadge" id="badgePartes">24</span></button>
+        <button class="onav" data-page="avisos"><svg><use href="#i-alert"/></svg><span>Avisos</span><span class="nbadge" id="badgeAvisos">3</span></button>
+        <div class="o-lbl">Comercial</div>
+        <button class="onav" data-page="clientes"><svg><use href="#i-users"/></svg><span>Clientes · CRM</span></button>
+        <button class="onav" data-page="operarios"><svg><use href="#i-route"/></svg><span>Operarios y rutas</span></button>
+        <div class="ouser">
+          <div class="av">MF</div>
+          <div><b>Oficina</b><small>Familypool Mallorca</small></div>
+        </div>
+      </aside>
+
+      <!-- ---- main ---- -->
+      <div class="omain">
+        <div class="otop">
+          <div>
+            <h2 id="oTitle">Resumen del día</h2>
+            <div class="ot-sub" id="oSub">Jueves, 27 de agosto · 38 visitas programadas</div>
+          </div>
+          <div class="osearch"><svg><use href="#i-search"/></svg> Buscar cliente, piscina o dirección…</div>
+          <div class="obell"><svg><use href="#i-bell"/></svg><i></i></div>
+        </div>
+
+        <div class="oscroll">
+
+          <!-- ============ RESUMEN ============ -->
+          <div class="opage active" id="op-dash">
+            <div class="kpis">
+              <div class="kpi">
+                <div class="k-ico i-blue"><svg><use href="#i-drop"/></svg></div>
+                <b>214</b><span>Piscinas en mantenimiento</span>
+                <div class="k-tr tr-up"><svg><use href="#i-up"/></svg> +9 este mes</div>
+              </div>
+              <div class="kpi">
+                <div class="k-ico i-green"><svg><use href="#i-check"/></svg></div>
+                <b id="kpiPartes">24</b><span>Partes recibidos hoy</span>
+                <div class="k-tr tr-fl">de 38 visitas programadas</div>
+              </div>
+              <div class="kpi" id="kpiAlertCard">
+                <div class="k-ico i-red"><svg><use href="#i-alert"/></svg></div>
+                <b id="kpiAlert">3</b><span>Piscinas fuera de rango</span>
+                <div class="k-tr tr-dn"><svg><use href="#i-alert"/></svg> requieren revisión</div>
+              </div>
+              <div class="kpi">
+                <div class="k-ico i-navy"><svg><use href="#i-users"/></svg></div>
+                <b>96</b><span>Clientes activos</span>
+                <div class="k-tr tr-up"><svg><use href="#i-up"/></svg> 4 altas en agosto</div>
+              </div>
+              <div class="kpi">
+                <div class="k-ico i-amber"><svg><use href="#i-euro"/></svg></div>
+                <b>18.940 €</b><span>Facturación del mes</span>
+                <div class="k-tr tr-up"><svg><use href="#i-up"/></svg> +6,2% vs julio</div>
+              </div>
+            </div>
+
+            <div class="ogrid g-2-1">
+              <!-- mapa -->
+              <div class="card">
+                <div class="card-h">
+                  <div>
+                    <h3>Mapa de piscinas · Mallorca</h3>
+                    <div class="ch-sub">Estado del agua en la última visita registrada</div>
+                  </div>
+                  <div class="ch-act">
+                    <button class="fchip on" data-map="all">Todas</button>
+                    <button class="fchip" data-map="hoy">Visitas de hoy</button>
+                    <button class="fchip" data-map="alerta">Fuera de rango</button>
+                  </div>
+                </div>
+                <div class="card-b">
+                  <div class="mapbox" id="mapbox">
+                    <svg viewBox="0 0 400 300" id="mapSvg">
+                      <defs>
+                        <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#EAF6FC"/><stop offset="100%" stop-color="#DCEEF8"/>
+                        </linearGradient>
+                        <linearGradient id="islG" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F0F7FB"/>
+                        </linearGradient>
+                      </defs>
+                      <rect width="400" height="300" fill="url(#seaG)"/>
+                      <g opacity=".5" stroke="#CFE6F3" stroke-width="1" fill="none">
+                        <path d="M0 40h400M0 90h400M0 140h400M0 190h400M0 240h400"/>
+                        <path d="M50 0v300M110 0v300M170 0v300M230 0v300M290 0v300M350 0v300"/>
+                      </g>
+                      <path id="isla" d="M43 164 L55 148 L90 124 L121 102 L141 84 L172 66 L210 48 L240 40 L287 26 L292 34 L262 54 L280 60 L262 78 L272 98 L300 100 L318 102 L340 106 L357 113 L350 132 L337 157 L323 178 L312 200 L301 222 L293 240 L280 258 L262 272 L248 280 L232 266 L225 259 L211 244 L190 242 L169 244 L162 224 L158 193 L142 180 L127 175 L112 179 L102 182 L88 186 L79 189 L71 182 Z"
+                            fill="url(#islG)" stroke="#9FCBE2" stroke-width="1.6" stroke-linejoin="round"
+                            style="filter:drop-shadow(0 3px 6px rgba(10,95,135,.14))"/>
+                      <g font-family="Montserrat,sans-serif" font-size="7" font-weight="800" fill="#B4C8D6" text-anchor="middle" letter-spacing=".5">
+                        <text x="106" y="160">PALMA</text>
+                        <text x="199" y="188">LLUCMAJOR</text>
+                        <text x="236" y="215">CAMPOS</text>
+                        <text x="292" y="166">MANACOR</text>
+                        <text x="203" y="113">INCA</text>
+                        <text x="218" y="76">ALCÚDIA</text>
+                        <text x="212" y="56">POLLENÇA</text>
+                        <text x="156" y="102">SÓLLER</text>
+                        <text x="78" y="176">ANDRATX</text>
+                        <text x="272" y="248">SANTANYÍ</text>
+                      </g>
+                      <g id="mapDots"></g>
+                    </svg>
+                    <div class="maptip" id="maptip"></div>
+                  </div>
+                  <div class="maplegend">
+                    <span><i style="background:#12A150"></i>En rango</span>
+                    <span><i style="background:#E8940C"></i>A vigilar</span>
+                    <span><i style="background:#E0364F"></i>Fuera de rango</span>
+                    <span><i style="background:#14ACE3"></i>Visita pendiente hoy</span>
+                    <span style="margin-left:auto;color:var(--mute);font-weight:600">Pasad el ratón por cualquier punto</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- feed -->
+              <div class="card">
+                <div class="card-h">
+                  <span class="live-dot"></span>
+                  <div>
+                    <h3>Actividad en vivo</h3>
+                    <div class="ch-sub">Partes que van entrando desde los móviles</div>
+                  </div>
+                </div>
+                <div class="card-b tight">
+                  <div class="feed scroll" id="feed"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ogrid g-1-1">
+              <div class="card">
+                <div class="card-h">
+                  <div>
+                    <h3>pH medio de la cartera</h3>
+                    <div class="ch-sub">Últimas 7 semanas · franja verde = rango ideal</div>
+                  </div>
+                </div>
+                <div class="card-b"><div class="chartbox" id="chartPh"></div></div>
+              </div>
+
+              <div class="card">
+                <div class="card-h">
+                  <div>
+                    <h3>Ruta de los operarios</h3>
+                    <div class="ch-sub">Avance de hoy en tiempo real</div>
+                  </div>
+                  <div class="ch-act"><button class="btn btn-ghost btn-sm" data-page-jump="operarios">Ver todo</button></div>
+                </div>
+                <div class="card-b" id="opMini" style="display:flex;flex-direction:column;gap:13px"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ PISCINAS ============ -->
+          <div class="opage" id="op-piscinas">
+            <div class="filters">
+              <button class="fchip on" data-fp="all">Todas <span class="fc-n" id="fcAll"></span></button>
+              <button class="fchip" data-fp="hoy">Visita hoy</button>
+              <button class="fchip" data-fp="alerta">Fuera de rango</button>
+              <button class="fchip" data-fp="salada">Salinas</button>
+              <button class="fchip" data-fp="cloro">Cloro</button>
+              <div style="margin-left:auto;display:flex;gap:7px">
+                <button class="btn btn-ghost btn-sm"><svg><use href="#i-file"/></svg> Exportar</button>
+                <button class="btn btn-primary btn-sm"><svg><use href="#i-plus"/></svg> Nueva piscina</button>
+              </div>
+            </div>
+            <div class="card">
+              <div style="overflow-x:auto">
+                <table class="tbl">
+                  <thead><tr>
+                    <th>Piscina</th><th>Cliente</th><th>Población</th><th>Vol.</th><th>Trat.</th>
+                    <th>pH</th><th>Cloro</th><th>Última visita</th><th>Operario</th><th></th>
+                  </tr></thead>
+                  <tbody id="tbPiscinas"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ CLIENTES · CRM ============ -->
+          <div class="opage" id="op-clientes">
+            <div class="filters">
+              <div class="seg" style="width:auto;padding:3px">
+                <button class="on" data-crm="tablero" style="padding:8px 14px">Tablero de contratos</button>
+                <button data-crm="fichas" style="padding:8px 14px">Fichas de cliente</button>
+              </div>
+              <div style="margin-left:auto;display:flex;gap:7px">
+                <button class="btn btn-ghost btn-sm"><svg><use href="#i-file"/></svg> Exportar</button>
+                <button class="btn btn-primary btn-sm"><svg><use href="#i-plus"/></svg> Nuevo cliente</button>
+              </div>
+            </div>
+
+            <div class="alertbox ab-blue" style="margin-bottom:13px;font-size:12px">
+              <svg><use href="#i-grip"/></svg>
+              <div><b>Arrastrad una tarjeta de columna</b>Así movéis a un cliente de "Presupuesto enviado" a "Contrato activo". El estado y el histórico se actualizan solos.</div>
+            </div>
+
+            <div id="crmTablero">
+              <div class="kanban" id="kanban"></div>
+            </div>
+
+            <div id="crmFichas" style="display:none">
+              <div class="kpis" id="fichasGrid"></div>
+            </div>
+          </div>
+
+          <!-- ============ OPERARIOS ============ -->
+          <div class="opage" id="op-operarios">
+            <div class="alertbox ab-blue" style="margin-bottom:13px;font-size:12px">
+              <svg><use href="#i-shield"/></svg>
+              <div><b>Cada operario ve solo lo suyo</b>Las piscinas se asignan desde aquí. Al entrar en la app, el operario únicamente carga su ruta: ni ve ni puede tocar las piscinas de los demás.</div>
+            </div>
+            <div class="kpis" id="opGrid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"></div>
+          </div>
+
+          <!-- ============ PARTES ============ -->
+          <div class="opage" id="op-partes">
+            <div class="filters">
+              <button class="fchip on">Hoy</button>
+              <button class="fchip">Esta semana</button>
+              <button class="fchip">Con incidencia</button>
+              <div style="margin-left:auto"><button class="btn btn-ghost btn-sm"><svg><use href="#i-file"/></svg> Informe mensual del cliente (PDF)</button></div>
+            </div>
+            <div class="card">
+              <div style="overflow-x:auto">
+                <table class="tbl">
+                  <thead><tr>
+                    <th>Hora</th><th>Piscina</th><th>Operario</th><th>pH</th><th>Cloro</th>
+                    <th>Productos</th><th>Firma</th><th>Estado</th>
+                  </tr></thead>
+                  <tbody id="tbPartes"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============ AVISOS ============ -->
+          <div class="opage" id="op-avisos">
+            <div class="card">
+              <div class="card-h"><div><h3>Avisos abiertos</h3><div class="ch-sub">Generados solos a partir de los partes de los operarios</div></div></div>
+              <div class="card-b" id="avisosList" style="display:flex;flex-direction:column;gap:10px"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ogrid g-1-1" style="margin-top:16px">
+    <div class="faq-i">
+      <h4><svg><use href="#i-shield"/></svg> Permisos por perfil</h4>
+      <p>Tres perfiles de partida: <b>operario</b> (solo su ruta), <b>oficina</b> (todo) y <b>administración</b> (todo + facturación). Se ajustan a lo que necesitéis.</p>
+    </div>
+    <div class="faq-i">
+      <h4><svg><use href="#i-file"/></svg> El informe que ve el cliente</h4>
+      <p>Cada mes, un PDF automático por piscina con analíticas, fotos, firmas y productos. Se envía por email o WhatsApp sin que nadie lo prepare a mano.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==========================================================
+     VISTA 3 · SINCRONIZACIÓN
+     ========================================================== -->
+<section class="view" id="view-sync">
+<div class="wrap" style="max-width:1120px">
+  <div class="view-head">
+    <div class="eyebrow">La duda de siempre</div>
+    <h1 class="view-title">¿Y si el operario se queda <em>sin cobertura</em>?</h1>
+    <p class="view-sub">No pasa nada. La app no necesita internet para trabajar: guarda el parte en el propio móvil y lo sube cuando vuelve la señal. Como dijisteis, <b>no hace falta que sea al segundo</b>.</p>
+  </div>
+
+  <div class="panel">
+    <div class="syncdiag">
+      <svg viewBox="0 0 900 260" id="sdSvg">
+        <!-- rutas -->
+        <path class="sd-path" id="sdP1" d="M215 118 H375"/>
+        <path class="sd-path" id="sdP2" d="M525 118 H685"/>
+        <!-- móvil -->
+        <g>
+          <rect class="sd-node act" x="40" y="52" width="175" height="132" rx="18"/>
+          <rect x="103" y="72" width="49" height="76" rx="8" fill="#EAF6FC" stroke="#14ACE3" stroke-width="2"/>
+          <circle cx="127.5" cy="140" r="3" fill="#14ACE3"/>
+          <text class="sd-t" x="127" y="157" text-anchor="middle">Móvil del operario</text>
+          <text class="sd-s" x="127" y="172" text-anchor="middle">Guarda el parte al instante</text>
+        </g>
+        <!-- servidor -->
+        <g>
+          <rect class="sd-node" id="sdSrv" x="375" y="52" width="150" height="132" rx="18"/>
+          <rect x="420" y="76" width="60" height="18" rx="5" fill="#EAF6FC" stroke="#9FCBE2" stroke-width="1.5"/>
+          <rect x="420" y="100" width="60" height="18" rx="5" fill="#EAF6FC" stroke="#9FCBE2" stroke-width="1.5"/>
+          <rect x="420" y="124" width="60" height="18" rx="5" fill="#EAF6FC" stroke="#9FCBE2" stroke-width="1.5"/>
+          <text class="sd-t" x="450" y="157" text-anchor="middle">Servidor</text>
+          <text class="sd-s" x="450" y="172" text-anchor="middle">Cifrado · copia diaria</text>
+        </g>
+        <!-- oficina -->
+        <g>
+          <rect class="sd-node" id="sdOff" x="685" y="52" width="175" height="132" rx="18"/>
+          <rect x="722" y="74" width="100" height="62" rx="6" fill="#EAF6FC" stroke="#9FCBE2" stroke-width="1.5"/>
+          <path d="M755 136h34v8h-34z" fill="#9FCBE2"/>
+          <text class="sd-t" x="772" y="157" text-anchor="middle">Oficina</text>
+          <text class="sd-s" x="772" y="172" text-anchor="middle">Lo ve todo, al momento</text>
+        </g>
+        <!-- paquete -->
+        <g class="pkt" id="pkt">
+          <rect x="-26" y="-13" width="52" height="26" rx="8" fill="#14ACE3"/>
+          <text x="0" y="4.5" text-anchor="middle" font-family="Montserrat" font-size="10" font-weight="800" fill="#fff">parte</text>
+        </g>
+        <!-- estado -->
+        <text class="sd-s" id="sdMsg" x="450" y="228" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5D6B7A">Pulsad "Simular envío" para verlo</text>
+      </svg>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap">
+      <button class="btn btn-primary" id="btnSim"><svg><use href="#i-play"/></svg> Simular envío con cobertura</button>
+      <button class="btn btn-navy" id="btnSimOff"><svg><use href="#i-wifioff"/></svg> Simular envío sin cobertura</button>
+    </div>
+  </div>
+
+  <div class="steps3" style="margin-top:16px">
+    <div class="step">
+      <div class="s-n"><svg style="width:15px;height:15px" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#i-check"/></svg></div>
+      <h3>Se guarda siempre</h3>
+      <p>En cuanto el operario pulsa "Guardar", el parte queda grabado <b>en el móvil</b>. Aunque se apague el teléfono o no haya red, ese dato ya no se pierde.</p>
+    </div>
+    <div class="step">
+      <div class="s-n"><svg style="width:15px;height:15px" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#i-cloud"/></svg></div>
+      <h3>Sube solo</h3>
+      <p>Cuando hay cobertura o wifi, la app envía lo que tenga en cola <b>sin que nadie haga nada</b>. Si el operario acaba la ruta en el almacén, allí se sincroniza todo de golpe.</p>
+    </div>
+    <div class="step">
+      <div class="s-n"><svg style="width:15px;height:15px" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#i-eye"/></svg></div>
+      <h3>La oficina lo ve</h3>
+      <p>El parte aparece en el panel con hora, operario, valores, fotos y firma. Si algo está fuera de rango, salta el aviso <b>sin depender de que alguien llame</b>.</p>
+    </div>
+  </div>
+
+  <div class="faq">
+    <div class="faq-i">
+      <h4><svg><use href="#i-clock"/></svg> ¿Cada cuánto sincroniza?</h4>
+      <p>Al cerrar cada parte y, además, cada pocos minutos en segundo plano. Es configurable: si preferís que gaste menos datos, se puede dejar solo al cerrar parte y al llegar a wifi.</p>
+    </div>
+    <div class="faq-i">
+      <h4><svg><use href="#i-shield"/></svg> ¿Y si se pierde el móvil?</h4>
+      <p>Los datos viven en el servidor, no en el teléfono. Se desactiva ese usuario desde la oficina y el móvil deja de tener acceso. El operario entra desde otro terminal y sigue igual.</p>
+    </div>
+    <div class="faq-i">
+      <h4><svg><use href="#i-users"/></svg> ¿Dos operarios a la vez?</h4>
+      <p>Sin problema. Cada uno trabaja sobre sus piscinas asignadas, así que no se pisan. Si algún día comparten piscina, gana el parte más reciente y queda constancia de ambos.</p>
+    </div>
+    <div class="faq-i">
+      <h4><svg><use href="#i-bolt"/></svg> ¿Consume muchos datos?</h4>
+      <p>Un parte pesa poco más que un mensaje de texto. Lo único que abulta son las fotos, y se comprimen antes de subirlas. Una ruta entera de 12 piscinas con fotos no llega a 10 MB.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==========================================================
+     VISTA 4 · INSTALACIÓN
+     ========================================================== -->
+<section class="view" id="view-install">
+<div class="wrap" style="max-width:1120px">
+  <div class="view-head">
+    <div class="eyebrow">Sin Play Store, sin navegador</div>
+    <h1 class="view-title">El operario se la instala <em>en 20 segundos</em> y le queda el icono en el móvil.</h1>
+    <p class="view-sub">Le mandáis un enlace por WhatsApp, lo abre, pulsa "Añadir a pantalla de inicio" y ya tiene la app con el logo de Familypool junto a WhatsApp. <b>A partir de ahí abre la app, no el navegador</b>: pantalla completa, sin barra de direcciones y funcionando aunque no haya red.</p>
+  </div>
+
+  <div class="steps3">
+    <div class="step">
+      <div class="s-n">1</div>
+      <h3>Recibe el enlace</h3>
+      <p>Un WhatsApp de la oficina con el enlace de la app. No hay que buscar nada en ninguna tienda ni crear cuentas de Google.</p>
+      <div class="minifone">
+        <div class="mf-scr">
+          <div class="mf-bar"><span style="color:#25D366;font-weight:800">WhatsApp</span></div>
+          <div style="padding:10px 8px;background:#EAE0D5;height:100%">
+            <div style="background:#fff;border-radius:8px;padding:7px 8px;font-size:8px;line-height:1.5;box-shadow:0 1px 2px rgba(0,0,0,.1);max-width:88%">
+              <b style="color:#0B87B8;font-size:7.5px">Oficina Familypool</b><br>
+              Toni, instálate la app aquí 👇<br>
+              <span style="color:#0B87B8;text-decoration:underline">app.familypool.es</span>
+              <div style="text-align:right;font-size:6px;color:#94A3B8;margin-top:2px">8:12 ✓✓</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="s-n">2</div>
+      <h3>"Añadir a pantalla de inicio"</h3>
+      <p>El móvil le ofrece instalarla. Un toque y listo. Funciona igual en <b>Android y en iPhone</b>, y no ocupa casi nada.</p>
+      <div class="minifone">
+        <div class="mf-scr">
+          <div class="mf-bar"><div class="mf-url">app.familypool.es</div></div>
+          <div style="height:100%;background:linear-gradient(165deg,#0EA0D8,#0A5F87)"></div>
+          <div class="mf-sheet">
+            <div class="mfs-row"><div class="mfs-ic"><svg fill="none" stroke="currentColor" stroke-width="2.5"><use href="#i-plus"/></svg></div> Marcar como favorito</div>
+            <div class="mfs-row hl"><div class="mfs-ic" style="background:#E8F6FD"><svg fill="none" stroke="currentColor" stroke-width="2.5"><use href="#i-dl"/></svg></div> <b>Añadir a pantalla de inicio</b></div>
+            <div class="mfs-row"><div class="mfs-ic"><svg fill="none" stroke="currentColor" stroke-width="2.5"><use href="#i-refresh"/></svg></div> Recargar</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="s-n">3</div>
+      <h3>Ya es una app más</h3>
+      <p>Icono propio, pantalla completa y arranque instantáneo. El operario <b>no entra por navegador</b>: toca el icono de Familypool y está dentro.</p>
+      <div class="minifone">
+        <div class="mf-scr">
+          <div class="mf-home">
+            <div class="mf-apps">
+              <div><div class="mf-app"></div><div class="mf-lbl">Tel.</div></div>
+              <div><div class="mf-app"></div><div class="mf-lbl">Chat</div></div>
+              <div><div class="mf-app"></div><div class="mf-lbl">Fotos</div></div>
+              <div><div class="mf-app"></div><div class="mf-lbl">Mapas</div></div>
+              <div><div class="mf-app real"><img src="logo.png" alt=""></div><div class="mf-lbl">Familypool</div></div>
+              <div><div class="mf-app"></div><div class="mf-lbl">Ajustes</div></div>
+              <div><div class="mf-app"></div><div class="mf-lbl">Cámara</div></div>
+              <div><div class="mf-app"></div><div class="mf-lbl">Notas</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <h3 style="font-size:16px;font-weight:800;letter-spacing:-.01em">Por qué esta vía y no una app de la Play Store</h3>
+    <p style="font-size:13px;color:var(--slate);margin-top:6px;line-height:1.6;max-width:720px">Dijisteis que lo importante es que el empleado no tenga que entrar por navegador, no que esté publicada en una tienda. Esta es la vía más rápida, más barata y la que menos os ata a nadie:</p>
+    <div style="overflow-x:auto">
+      <table class="cmp">
+        <thead><tr><th></th><th>App instalable (lo que proponemos)</th><th>App nativa en Play Store / App Store</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Icono en el móvil, sin navegador</td>
+            <td><span class="yes"><svg><use href="#i-check"/></svg> Sí</span></td>
+            <td><span class="yes"><svg><use href="#i-check"/></svg> Sí</span></td>
+          </tr>
+          <tr>
+            <td>Funciona sin cobertura</td>
+            <td><span class="yes"><svg><use href="#i-check"/></svg> Sí</span></td>
+            <td><span class="yes"><svg><use href="#i-check"/></svg> Sí</span></td>
+          </tr>
+          <tr>
+            <td>Cámara y firma con el dedo</td>
+            <td><span class="yes"><svg><use href="#i-check"/></svg> Sí</span></td>
+            <td><span class="yes"><svg><use href="#i-check"/></svg> Sí</span></td>
+          </tr>
+          <tr>
+            <td>Instalación</td>
+            <td><span class="yes"><svg><use href="#i-check"/></svg> Un enlace por WhatsApp</span></td>
+            <td><span class="no"><svg><use href="#i-x"/></svg> Cuenta de tienda, revisión, esperas</span></td>
+          </tr>
+          <tr>
+            <td>Actualizaciones</td>
+            <td><span class="yes"><svg><use href="#i-check"/></svg> Automáticas, nadie actualiza nada</span></td>
+            <td><span class="no"><svg><use href="#i-x"/></svg> Cada operario debe actualizar</span></td>
+          </tr>
+          <tr>
+            <td>Coste y plazo</td>
+            <td><span class="yes"><svg><use href="#i-check"/></svg> Una sola versión para todos</span></td>
+            <td><span class="no"><svg><use href="#i-x"/></svg> Android e iPhone por separado + cuotas</span></td>
+          </tr>
+          <tr>
+            <td>Si algún día la queréis en la tienda</td>
+            <td><span class="yes"><svg><use href="#i-check"/></svg> Se publica encima de lo ya hecho</span></td>
+            <td><span class="no"><svg><use href="#i-x"/></svg> —</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size:11.5px;color:var(--mute);margin-top:14px;line-height:1.6">También podemos entregaros un <b>archivo de instalación directo (APK)</b> para los móviles Android de empresa, si preferís controlarlo vosotros sin pasar por ninguna tienda.</p>
+  </div>
+
+  <div class="cta">
+    <h3>Esto es solo la demo.</h3>
+    <div class="claim">no worries, be happy!</div>
+    <p>Lo que habéis visto es un prototipo visual construido con vuestra marca para que decidáis con algo delante, no con un presupuesto en un papel. El siguiente paso es sencillo: nos pasáis <b>los campos exactos que queréis medir en cada piscina</b> y os devolvemos el plan cerrado con plazos y precio.</p>
+    <div class="cta-actions">
+      <button class="btn btn-primary" data-goview="app"><svg><use href="#i-phone"/></svg> Volver a la app del operario</button>
+      <button class="btn btn-ghost" data-goview="office" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff"><svg><use href="#i-grid"/></svg> Volver al panel de oficina</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ==========================================================
+     MODAL CLIENTE
+     ========================================================== -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modal"></div>
+</div>
+
+<!-- TOUR -->
+<div class="spot" id="spot"></div>
+<div class="tourbox" id="tourbox">
+  <div class="tb-top">
+    <span class="tb-step" id="tbStep">Paso 1 de 10</span>
+    <button class="tb-x" id="tbClose">Cerrar tour ✕</button>
+  </div>
+  <h4 id="tbTitle">—</h4>
+  <p id="tbText">—</p>
+  <div class="tb-act">
+    <div class="tb-prog"><i id="tbProg" style="width:10%"></i></div>
+    <button class="btn btn-ghost btn-sm" id="tbPrev">Atrás</button>
+    <button class="btn btn-primary btn-sm" id="tbNext">Siguiente</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<div class="demo-foot">
+  <b>Familypool Mallorca S.L.</b> · Demo visual del sistema de mantenimiento de piscinas · Agosto 2026<br>
+  Prototipo no funcional preparado por <span class="nx"><b>Nexo4Pymes</b></span> · los datos que aparecen son de ejemplo
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.prototype.slice.call((r||document).querySelectorAll(s));
+const n1 = v => v.toFixed(1).replace('.',',');
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+
+/* ============================================================
+   DATOS DE EJEMPLO
+   ============================================================ */
+const OPS = [
+  {id:'toni', ini:'TR', name:'Toni Ramis',  color:'#14ACE3', zona:'Llucmajor – Palma',   km:42},
+  {id:'marc', ini:'MV', name:'Marc Vidal',  color:'#8B5CF6', zona:'Campos – Santanyí',   km:58},
+  {id:'joan', ini:'JC', name:'Joan Cerdà',  color:'#E8940C', zona:'Palma – Calvià',      km:34},
+  {id:'nadi', ini:'NO', name:'Nadia Ortiz', color:'#12A150', zona:'Alcúdia – Pollença',  km:61}
+];
+const opById = id => OPS.filter(o=>o.id===id)[0];
+
+const POOLS = [
+  {id:'p1', name:'Hotel Blau Mar · Vaso principal', cli:'c1', pob:'Cala Blava',   dir:'Ctra. Cala Blava 12', vol:180, trat:'salada', ph:7.4, cl:1.3, sal:4.7, last:'27 ago · 08:34', op:'toni', hora:'08:30', hoy:1, st:'done', x:164, y:207, nota:'Vaso de hotel: analítica obligatoria diaria en temporada alta.'},
+  {id:'p2', name:'Hotel Blau Mar · Vaso infantil',  cli:'c1', pob:'Cala Blava',   dir:'Ctra. Cala Blava 12', vol:25,  trat:'salada', ph:7.3, cl:1.1, sal:4.5, last:'27 ago · 08:47', op:'toni', hora:'08:45', hoy:1, st:'done', x:171, y:211, nota:'Vigilar el nivel: pierde agua por evaporación con el calor.'},
+  {id:'p3', name:'Villa Bennàssar',                 cli:'c3', pob:'Son Verí Nou',  dir:'C/ Migjorn 4',        vol:48,  trat:'cloro',  ph:7.5, cl:1.0, sal:0,   last:'27 ago · 09:52', op:'toni', hora:'09:45', hoy:1, st:'done', x:160, y:197, nota:'Llamar al timbre 2 veces, el perro está suelto en el jardín.'},
+  {id:'p4', name:'Comunidad Bahía Azul',            cli:'c2', pob:'Bahía Azul',    dir:'Av. Son Verí 30',     vol:120, trat:'cloro',  ph:7.9, cl:0.5, sal:0,   last:'20 ago · 11:12', op:'toni', hora:'11:00', hoy:1, st:'pend', x:176, y:204, nota:'La semana pasada el pH salió alto (7,9). Revisar dosificador automático.'},
+  {id:'p5', name:'Agroturisme Sa Talaia',           cli:'c4', pob:'Llucmajor',     dir:'Camí de Son Mut s/n', vol:65,  trat:'salada', ph:7.4, cl:1.2, sal:4.4, last:'20 ago · 12:20', op:'toni', hora:'12:15', hoy:1, st:'pend', x:191, y:206, nota:'Acceso por el camino de atrás. Llave en la caseta de bombas.'},
+  {id:'p6', name:'Casa Ferrer',                     cli:'c8', pob:'Llucmajor',     dir:'C/ Bisbe Taixequet 9',vol:32,  trat:'cloro',  ph:7.6, cl:1.4, sal:0,   last:'20 ago · 13:05', op:'toni', hora:'13:00', hoy:1, st:'pend', x:199, y:199, nota:'Contrato en renovación: preguntar si mantienen 1 visita/semana.'},
+  {id:'p7', name:'Villa Cap Blanc',                 cli:'c9', pob:'Cap Blanc',     dir:'Urb. Cap Blanc 21',   vol:90,  trat:'cloro',  ph:7.5, cl:1.5, sal:0,   last:'20 ago · 16:10', op:'toni', hora:'16:00', hoy:1, st:'pend', x:177, y:229, nota:'Zona sin cobertura móvil. El parte subirá al bajar al pueblo.'},
+
+  {id:'p8', name:'Villa Es Trenc',        cli:'c11',pob:'Campos',        dir:'Camí de Sa Barrala', vol:90, trat:'salada',ph:7.2, cl:1.1, sal:4.8, last:'27 ago · 09:10', op:'marc', hora:'09:00', hoy:1, st:'done', x:228, y:232, nota:''},
+  {id:'p9', name:'Finca Son Cosmet',      cli:'c11',pob:'Campos',        dir:'Ctra. Campos–Sa Ràpita', vol:55, trat:'cloro', ph:8.1, cl:0.4, sal:0, last:'26 ago · 10:40', op:'marc', hora:'10:30', hoy:0, st:'pend', x:236, y:224, nota:''},
+  {id:'p10',name:'Hotel Cala Màrmols',    cli:'c10',pob:'Santanyí',      dir:'Cala Llombards s/n', vol:210,trat:'salada',ph:7.4, cl:1.2, sal:4.6, last:'27 ago · 10:05', op:'marc', hora:'10:00', hoy:1, st:'done', x:268, y:236, nota:''},
+  {id:'p11',name:'Casa Schmidt',          cli:'c12',pob:'Cala Pi',       dir:'C/ Torre 8',         vol:40, trat:'cloro', ph:7.5, cl:1.3, sal:0,   last:'22 ago · 12:00', op:'marc', hora:'12:30', hoy:0, st:'pend', x:188, y:232, nota:''},
+
+  {id:'p12',name:'Villa Son Vida',        cli:'c7', pob:'Palma',         dir:'Son Vida, C/ Falcó 3', vol:75, trat:'cloro', ph:7.3, cl:1.4, sal:0, last:'27 ago · 09:20', op:'joan', hora:'09:15', hoy:1, st:'done', x:124, y:168, nota:''},
+  {id:'p13',name:'Residencial Illetes',   cli:'c7', pob:'Illetes',       dir:'Av. Illetes 44',     vol:140,trat:'cloro', ph:7.7, cl:0.9, sal:0,   last:'27 ago · 10:35', op:'joan', hora:'10:30', hoy:1, st:'done', x:105, y:176, nota:''},
+  {id:'p14',name:'Restaurant Es Molí',    cli:'c6', pob:"s'Arenal",      dir:'C/ Mar 18',          vol:60, trat:'cloro', ph:7.4, cl:1.1, sal:0,   last:'27 ago · 11:50', op:'joan', hora:'11:45', hoy:1, st:'pend', x:152, y:190, nota:''},
+  {id:'p15',name:'Àtic Passeig Marítim',  cli:'c6', pob:'Palma',         dir:'Pg. Marítim 27',     vol:18, trat:'cloro', ph:7.5, cl:1.6, sal:0,   last:'26 ago · 17:20', op:'joan', hora:'17:00', hoy:0, st:'pend', x:130, y:173, nota:''},
+
+  {id:'p16',name:'Hotel Sol i Vent',      cli:'c5', pob:"Port d'Alcúdia",dir:'Av. Pere Mas 9',     vol:260,trat:'salada',ph:7.5, cl:1.2, sal:4.9, last:'27 ago · 08:55', op:'nadi', hora:'08:45', hoy:1, st:'done', x:256, y:74, nota:''},
+  {id:'p17',name:'Agroturisme Sa Bassa',  cli:'c5', pob:'Pollença',      dir:'Camí Vell s/n',      vol:70, trat:'cloro', ph:7.6, cl:1.0, sal:0,   last:'27 ago · 10:15', op:'nadi', hora:'10:00', hoy:1, st:'done', x:248, y:64, nota:''},
+  {id:'p18',name:'Villa Formentor',       cli:'c5', pob:'Pollença',      dir:'Ctra. Formentor km 4',vol:110,trat:'salada',ph:6.9, cl:1.8, sal:4.2, last:'26 ago · 16:40', op:'nadi', hora:'16:30', hoy:0, st:'pend', x:250, y:44, nota:''}
+];
+
+const CLIENTES = [
+  {id:'c1', name:'Hotel Blau Mar',            tipo:'Hotel',       pob:'Cala Blava',    col:'activo',      pers:'Marta Alzamora', tel:'971 44 12 08', mail:'mantenimiento@blaumar.es',  eur:480, desde:'2019', freq:'6 visitas/semana', op:'toni'},
+  {id:'c2', name:'Comunidad Bahía Azul',      tipo:'Comunidad',   pob:'Bahía Azul',    col:'activo',      pers:'Pep Salvà (admin.)', tel:'971 26 55 41', mail:'admin@fincasbahia.es', eur:265, desde:'2021', freq:'2 visitas/semana', op:'toni'},
+  {id:'c3', name:'Familia Bennàssar',         tipo:'Particular',  pob:'Son Verí Nou',  col:'activo',      pers:'Ana Bennàssar', tel:'638 21 09 77', mail:'ana.bennassar@gmail.com',   eur:145, desde:'2022', freq:'1 visita/semana',  op:'toni'},
+  {id:'c4', name:'Agroturisme Sa Talaia',     tipo:'Agroturismo', pob:'Llucmajor',     col:'activo',      pers:'Joana Mut',     tel:'971 12 88 30', mail:'reservas@satalaia.com',     eur:320, desde:'2018', freq:'3 visitas/semana', op:'toni'},
+  {id:'c5', name:'Hotel Sol i Vent',          tipo:'Hotel',       pob:"Port d'Alcúdia",col:'activo',      pers:'Dirección',     tel:'971 54 77 12', mail:'sstt@solivent.com',         eur:610, desde:'2016', freq:'Diaria',           op:'nadi'},
+  {id:'c6', name:'Restaurant Es Molí',        tipo:'Restauración',pob:"s'Arenal",      col:'activo',      pers:'Toni Cerdà',    tel:'971 44 90 21', mail:'esmoli@hotmail.com',        eur:180, desde:'2023', freq:'2 visitas/semana', op:'joan'},
+  {id:'c7', name:'Residencial Illetes',       tipo:'Comunidad',   pob:'Illetes',       col:'renovacion',  pers:'Gestoría Vidal',tel:'971 70 33 15', mail:'comunidades@gvidal.es',     eur:390, desde:'2020', freq:'3 visitas/semana', op:'joan'},
+  {id:'c8', name:'Casa Ferrer',               tipo:'Particular',  pob:'Llucmajor',     col:'renovacion',  pers:'Miquel Ferrer', tel:'609 44 12 76', mail:'m.ferrer@gmail.com',        eur:120, desde:'2022', freq:'1 visita/semana',  op:'toni'},
+  {id:'c9', name:'Villa Cap Blanc',           tipo:'Particular',  pob:'Cap Blanc',     col:'activo',      pers:'S. Rodríguez',  tel:'620 11 40 08', mail:'srodriguez@icloud.com',     eur:210, desde:'2024', freq:'1 visita/semana',  op:'toni'},
+  {id:'c10',name:'Hotel Cala Màrmols',        tipo:'Hotel',       pob:'Santanyí',      col:'presupuesto', pers:'Compras',       tel:'971 65 21 90', mail:'compras@calamarmols.com',   eur:450, desde:'—',    freq:'Por definir',      op:'marc'},
+  {id:'c11',name:'Finca Son Cosmet',          tipo:'Agroturismo', pob:'Campos',        col:'presupuesto', pers:'Bàrbara Oliver',tel:'971 65 04 33', mail:'info@soncosmet.com',        eur:210, desde:'—',    freq:'Por definir',      op:'marc'},
+  {id:'c12',name:'Casa Schmidt',              tipo:'Particular',  pob:'Cala Pi',       col:'baja',        pers:'K. Schmidt',    tel:'+49 172 55 40 11', mail:'k.schmidt@web.de',      eur:130, desde:'2021', freq:'Parada invierno',  op:'marc'},
+  {id:'c13',name:'Club Nàutic S’Estanyol',tipo:'Club',       pob:"S'Estanyol",    col:'presupuesto', pers:'Junta directiva',tel:'971 64 00 12',mail:'secretaria@cnestanyol.es',  eur:520, desde:'—',    freq:'Por definir',      op:'toni'}
+];
+const cliById = id => CLIENTES.filter(c=>c.id===id)[0] || {name:'—',pob:'—'};
+
+const COLS = [
+  {id:'presupuesto', t:'Presupuesto enviado', c:'#14ACE3'},
+  {id:'activo',      t:'Contrato activo',     c:'#12A150'},
+  {id:'renovacion',  t:'Renovación pendiente',c:'#E8940C'},
+  {id:'baja',        t:'En pausa / baja',     c:'#94A3B8'}
+];
+
+/* histórico de pH por piscina (últimas 6 visitas) */
+const HIST = {
+  p4:[7.4,7.5,7.6,7.7,7.8,7.9],
+  p1:[7.3,7.4,7.4,7.5,7.4,7.4],
+  p2:[7.2,7.3,7.4,7.3,7.3,7.3],
+  p3:[7.6,7.5,7.4,7.5,7.5,7.5],
+  p5:[7.3,7.4,7.5,7.4,7.4,7.4],
+  p6:[7.5,7.6,7.5,7.6,7.6,7.6],
+  p7:[7.4,7.5,7.5,7.4,7.6,7.5]
+};
+const histFor = id => HIST[id] || [7.4,7.5,7.4,7.3,7.5,7.4];
+
+/* ============================================================
+   ESTADO
+   ============================================================ */
+const S = {
+  view:'app', op:'toni', offline:false, queue:[], pool:null, screen:'s-login',
+  st:{}, feed:[], partes:[], tour:-1, sigDone:false, photos:0,
+  form:{ph:7.4, cl:1.2, sa:4.6, tp:27, trans:'buena', prods:{}, obs:''}
+};
+POOLS.forEach(p=>{ S.st[p.id]=p.st; });
+
+/* partes ya recibidos hoy (arranque) */
+const PARTES0 = [
+  {h:'10:35', pool:'p13', op:'joan', ph:7.7, cl:0.9, prod:'—',                 sig:1, est:'ok'},
+  {h:'10:15', pool:'p17', op:'nadi', ph:7.6, cl:1.0, prod:'Tricloro 2 past.',  sig:1, est:'ok'},
+  {h:'10:05', pool:'p10', op:'marc', ph:7.4, cl:1.2, prod:'Sal 25 kg',         sig:1, est:'ok'},
+  {h:'09:52', pool:'p3',  op:'toni', ph:7.5, cl:1.0, prod:'Hipoclorito 1 L',   sig:1, est:'ok'},
+  {h:'09:20', pool:'p12', op:'joan', ph:7.3, cl:1.4, prod:'—',                 sig:1, est:'ok'},
+  {h:'09:10', pool:'p8',  op:'marc', ph:7.2, cl:1.1, prod:'pH+ 0,5 kg',        sig:1, est:'ok'},
+  {h:'08:55', pool:'p16', op:'nadi', ph:7.5, cl:1.2, prod:'—',                 sig:1, est:'ok'},
+  {h:'08:47', pool:'p2',  op:'toni', ph:7.3, cl:1.1, prod:'—',                 sig:1, est:'ok'},
+  {h:'08:34', pool:'p1',  op:'toni', ph:7.4, cl:1.3, prod:'Antialgas 1 L',     sig:1, est:'ok'}
+];
+S.partes = PARTES0.slice();
+S.feed = PARTES0.slice(0,6).map(p=>({
+  tipo:'parte', pool:p.pool, op:p.op, h:p.h, ph:p.ph
+}));
+
+/* ============================================================
+   TOASTS
+   ============================================================ */
+function toast(title, sub, kind){
+  const K = {ok:['i-check','i-green'], info:['i-cloud','i-blue'], warn:['i-alert','i-amber'], bad:['i-alert','i-red']}[kind||'info'];
+  const el = document.createElement('div');
+  el.className='toast';
+  el.innerHTML = '<div class="t-i '+K[1]+'"><svg><use href="#'+K[0]+'"/></svg></div>'+
+                 '<div><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
+  $('#toasts').appendChild(el);
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(),320); }, 4200);
+}
+
+/* ============================================================
+   VISTAS PRINCIPALES
+   ============================================================ */
+function setView(v){
+  S.view = v;
+  $$('.view').forEach(x=>x.classList.remove('active'));
+  $('#view-'+v).classList.add('active');
+  $$('#tabs .tab').forEach(t=>t.classList.toggle('active', t.dataset.view===v));
+  window.scrollTo({top:0,behavior:'smooth'});
+  /* el icono "salta" a la pantalla de inicio cada vez que se abre Instalación */
+  if(v==='install'){
+    const ic = $('.mf-app.real');
+    if(ic){
+      ic.classList.remove('pop'); void ic.offsetWidth; ic.classList.add('pop');
+      setTimeout(()=>ic.classList.remove('pop'), 1000); /* pase lo que pase, el icono acaba visible */
+    }
+  }
+}
+$$('#tabs .tab').forEach(t=> t.onclick = ()=> setView(t.dataset.view));
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-goview]');
+  if(b) setView(b.dataset.goview);
+});
+
+/* ============================================================
+   APP · NAVEGACIÓN DE PANTALLAS
+   ============================================================ */
+function goScreen(id){
+  const cur = $('#'+S.screen);
+  const nxt = $('#'+id);
+  if(!nxt || id===S.screen) return;
+  $$('.screen').forEach(s=>s.classList.remove('prev'));
+  if(cur){ cur.classList.remove('active'); cur.classList.add('prev'); setTimeout(()=>cur.classList.remove('prev'),450); }
+  nxt.classList.add('active');
+  S.screen = id;
+  const body = $('.screen-body', nxt);
+  if(body) body.scrollTop = 0;
+  if(id==='s-ok') replayTick();
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-go]');
+  if(!b) return;
+  const t = b.dataset.go;
+  if(t==='s-parte') openParte();
+  else goScreen(t);
+});
+
+/* ============================================================
+   APP · RUTA DEL DÍA
+   ============================================================ */
+function poolsOf(opId){ return POOLS.filter(p=>p.op===opId && p.hoy); }
+
+function estado(p){
+  if(p.ph>7.8 || p.ph<7.0 || p.cl<0.4 || p.cl>2.4) return 'bad';
+  if(p.ph>7.6 || p.ph<7.2 || p.cl<0.6 || p.cl>1.8) return 'warn';
+  return 'ok';
+}
+
+function renderRuta(){
+  const list = poolsOf(S.op);
+  const done = list.filter(p=>S.st[p.id]==='done').length;
+  const alert = list.filter(p=>S.st[p.id]!=='done' && estado(p)!=='ok').length;
+  const op = opById(S.op);
+
+  $('#opName').textContent = op.name;
+  $('#zoneTxt').textContent = 'Ruta de hoy · '+op.zona;
+  $('#kmTxt').textContent = op.km+' km';
+  $('#stDone').textContent = done;
+  $('#stLeft').textContent = list.length-done;
+  $('#stAlert').textContent = alert;
+  $('#ringTxt').textContent = done+'/'+list.length;
+  $('#ringProg').style.strokeDashoffset = 157 - (157*done/list.length);
+
+  $('#routeList').innerHTML = list.map(p=>{
+    const d = S.st[p.id]==='done';
+    const e = estado(p);
+    const cls = d?'done':(e!=='ok'?'alert':'');
+    return '<div class="pcard '+cls+'" data-pool="'+p.id+'">'+
+      '<div class="pc-time"><b>'+p.hora+'</b><span>'+(d?'HECHA':'PREVISTA')+'</span></div>'+
+      '<div class="pc-main">'+
+        '<h4>'+p.name+'</h4>'+
+        '<p><svg><use href="#i-pin"/></svg>'+p.pob+' · '+p.vol+' m³</p>'+
+        '<div class="pc-tags">'+
+          '<span class="tag '+(p.trat==='salada'?'salt':'')+'">'+(p.trat==='salada'?'Sal':'Cloro')+'</span>'+
+          (d ? '<span class="tag ok">pH '+n1(p.ph)+' ok</span>'
+             : (e==='bad' ? '<span class="tag bad">Último pH '+n1(p.ph)+'</span>'
+             : e==='warn' ? '<span class="tag warn">Vigilar pH '+n1(p.ph)+'</span>'
+             : '<span class="tag">Último pH '+n1(p.ph)+'</span>'))+
+          (p.nota && !d ? '<span class="tag">Nota oficina</span>' : '')+
+        '</div>'+
+      '</div>'+
+      (d ? '<div class="chk"><svg><use href="#i-check"/></svg></div>'
+         : '<div class="pc-go"><svg><use href="#i-right"/></svg></div>')+
+    '</div>';
+  }).join('');
+
+  $$('#routeList .pcard').forEach(c=> c.onclick = ()=> openPool(c.dataset.pool));
+}
+
+/* selector de operario (simulador) */
+$('#opSwitch').innerHTML = OPS.map(o=>
+  '<button class="btn btn-sm" data-op="'+o.id+'" style="background:'+(o.id===S.op?o.color:'rgba(255,255,255,.12)')+';color:#fff;font-size:11px;padding:6px 10px">'+o.name.split(' ')[0]+'</button>'
+).join('');
+$$('#opSwitch [data-op]').forEach(b=> b.onclick = ()=>{
+  S.op = b.dataset.op;
+  $$('#opSwitch [data-op]').forEach(x=>{
+    const o = opById(x.dataset.op);
+    x.style.background = x.dataset.op===S.op ? o.color : 'rgba(255,255,255,.12)';
+  });
+  renderRuta();
+  goScreen('s-ruta');
+  const o = opById(S.op);
+  toast('Ahora veis la app como '+o.name, o.zona+' · '+poolsOf(S.op).length+' piscinas asignadas', 'info');
+});
+
+/* ============================================================
+   APP · FICHA DE PISCINA
+   ============================================================ */
+function sparkline(vals, w, h){
+  const min=6.9, max=8.2;
+  const px = i => 6 + i*((w-12)/(vals.length-1));
+  const py = v => h-14 - ((v-min)/(max-min))*(h-26);
+  const pts = vals.map((v,i)=>px(i)+','+py(v)).join(' ');
+  const bandTop = py(7.6), bandBot = py(7.2);
+  const dots = vals.map((v,i)=>{
+    const c = (v>7.8||v<7.0)?'#E0364F':(v>7.6||v<7.2)?'#E8940C':'#12A150';
+    return '<circle cx="'+px(i)+'" cy="'+py(v)+'" r="'+(i===vals.length-1?4.5:3)+'" fill="'+c+'" stroke="#fff" stroke-width="2"/>';
+  }).join('');
+  return '<svg viewBox="0 0 '+w+' '+h+'" style="width:100%;height:auto;display:block">'+
+    '<rect x="0" y="'+bandTop+'" width="'+w+'" height="'+(bandBot-bandTop)+'" fill="#12A150" opacity=".10"/>'+
+    '<polyline points="'+pts+'" fill="none" stroke="#14ACE3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+
+    dots+
+    '<text x="6" y="'+(h-2)+'" font-family="Montserrat" font-size="8" font-weight="700" fill="#8A98A8">hace 6 sem.</text>'+
+    '<text x="'+(w-6)+'" y="'+(h-2)+'" text-anchor="end" font-family="Montserrat" font-size="8" font-weight="700" fill="#8A98A8">hoy</text>'+
+  '</svg>';
+}
+
+function openPool(id){
+  const p = POOLS.filter(x=>x.id===id)[0];
+  S.pool = p;
+  const c = cliById(p.cli);
+  $('#pdName').textContent = p.name;
+  $('#pdAddr').textContent = p.dir+' · '+p.pob;
+  $('#pdTag').textContent = p.trat==='salada' ? 'Cloración salina' : 'Cloro convencional';
+  $('#pdVol').textContent = p.vol+' m³';
+  $('#pdTrat').textContent = p.trat==='salada' ? 'Sal' : 'Cloro';
+  $('#pdPh').textContent = n1(p.ph);
+  $('#pdPh').style.color = estado(p)==='bad'?'var(--bad)':estado(p)==='warn'?'var(--warn)':'var(--ok)';
+  $('#pdLast').textContent = p.last.split(' · ')[0];
+  $('#pdClient').textContent = c.name;
+  $('#pdNote').style.display = p.nota ? 'flex' : 'none';
+  $('#pdNoteTxt').textContent = p.nota;
+  $('#pdChart').innerHTML = sparkline(histFor(p.id), 300, 96);
+  const h = histFor(p.id);
+  $('#pdHist').innerHTML = h.slice().reverse().slice(0,4).map((v,i)=>{
+    const dt = ['20 ago','13 ago','6 ago','30 jul'][i];
+    const col = (v>7.8||v<7.0)?'v-bad':(v>7.6||v<7.2)?'v-warn':'v-ok';
+    return '<div class="hist-row"><span class="hr-d">'+dt+'</span>'+
+           '<span class="val '+col+'" style="font-size:11px;padding:2px 6px">pH '+n1(v)+'</span>'+
+           '<span class="hr-o">'+opById(p.op).name+'</span></div>';
+  }).join('');
+  goScreen('s-piscina');
+}
+
+/* ============================================================
+   APP · PARTE DE MANTENIMIENTO
+   ============================================================ */
+function openParte(){
+  const p = S.pool; if(!p) return;
+  $('#ptName').textContent = p.name;
+  $('#fSal').style.display = p.trat==='salada' ? 'block' : 'none';
+  $('#sigWho').textContent = cliById(p.cli).pers+' · presente en la visita';
+  S.form = {ph:7.4, cl:1.2, sa:4.6, tp:27, trans:'buena', prods:{}, obs:''};
+  S.sigDone=false; S.photos=0;
+  $('#phRange').value=7.4; $('#clRange').value=1.2; $('#saRange').value=4.6; $('#tpRange').value=27;
+  $('#obs').value='';
+  $('#photoZone').innerHTML = '<button class="photo-drop" id="photoBtn"><svg><use href="#i-cam"/></svg>Hacer foto del vaso</button>';
+  bindPhoto();
+  clearSig();
+  $$('#prods .prod').forEach(x=>{ x.classList.remove('on'); x.innerHTML = x.dataset.p; });
+  $$('#segTrans button').forEach((b,i)=>{ b.className = i===0?'on g':''; });
+  $$('[data-chk]').forEach((s,i)=> s.classList.toggle('on', i<2 || i===4));
+  updPh(); updCl(); updSa();
+  $('#tpVal').textContent='27';
+  goScreen('s-parte');
+}
+
+/* --- pH --- */
+function updPh(){
+  const v = parseFloat($('#phRange').value);
+  S.form.ph = v;
+  const p = S.pool || {vol:100};
+  const b = $('#phVal');
+  b.textContent = n1(v);
+  const bad = v>7.8||v<7.0, warn = !bad && (v>7.6||v<7.2);
+  b.style.color = bad?'var(--bad)':warn?'var(--warn)':'var(--ok)';
+
+  const prev = p.ph||7.4, d = v-prev;
+  $('#phDelta').textContent = Math.abs(d)<0.05 ? 'igual que la última visita'
+      : (d>0?'▲ +':'▼ −')+n1(Math.abs(d))+' vs última visita';
+  $('#phDelta').style.background = Math.abs(d)<0.05?'#EEF5FA':(bad?'var(--bad-bg)':'#EEF5FA');
+
+  let html='';
+  if(bad || warn){
+    const alto = v>7.6;
+    const dif = Math.abs(v-7.4);
+    const litros = ((p.vol/100)*(dif/0.1)*0.8);
+    const prodN = alto ? 'pH- líquido' : 'pH+ sólido';
+    const uni   = alto ? 'litros' : 'kg';
+    const cant  = alto ? litros : litros*0.75;
+    html = '<div class="alertbox '+(bad?'ab-bad':'ab-warn')+'">'+
+      '<svg><use href="#i-alert"/></svg>'+
+      '<div style="flex:1">'+
+        '<b>'+(bad?'pH fuera de rango':'pH en el límite')+'</b>'+
+        (alto?'Un pH alto resta eficacia al cloro y provoca cal e irritación.':'Un pH bajo corroe el revestimiento y los equipos.')+
+        '<div class="dose">'+
+          '<div><span class="d-lbl">Dosis sugerida</span><b>'+n1(cant)+' '+uni+'</b></div>'+
+          '<div style="border-left:1px solid rgba(0,0,0,.08);padding-left:9px"><span class="d-lbl">Producto</span><b style="font-size:12.5px">'+prodN+'</b></div>'+
+          '<button class="btn btn-sm" style="margin-left:auto;background:#fff;border:1px solid rgba(0,0,0,.1);font-size:11px" data-dose="'+prodN+'|'+n1(cant)+'">Añadir</button>'+
+        '</div>'+
+        '<div style="font-size:9.5px;opacity:.75;margin-top:7px">Cálculo orientativo para '+p.vol+' m³ · lo ajustaremos con vuestro criterio técnico</div>'+
+      '</div></div>';
+  } else {
+    html = '<div class="alertbox ab-ok"><svg><use href="#i-check"/></svg><div><b>pH correcto</b>Dentro del rango ideal (7,2 – 7,6).</div></div>';
+  }
+  $('#phAlert').innerHTML = html;
+  const dz = $('#phAlert [data-dose]');
+  if(dz) dz.onclick = ()=>{
+    const parts = dz.dataset.dose.split('|');
+    const btn = $$('#prods .prod').filter(x=>x.dataset.p===parts[0])[0];
+    if(btn){ S.form.prods[parts[0]] = parseFloat(parts[1].replace(',','.')); paintProds(); }
+    toast('Producto añadido al parte', parts[0]+' · '+parts[1]+' L', 'ok');
+  };
+}
+/* --- cloro --- */
+function updCl(){
+  const v = parseFloat($('#clRange').value);
+  S.form.cl = v;
+  const b = $('#clVal'); b.textContent = n1(v);
+  const bad = v<0.4||v>2.4, warn = !bad && (v<0.6||v>1.8);
+  b.style.color = bad?'var(--bad)':warn?'var(--warn)':'var(--ok)';
+  let html='';
+  if(v<0.6){
+    const p = S.pool||{vol:100};
+    const L = ((1.2-v)*p.vol/100)*1.1;
+    html='<div class="alertbox '+(bad?'ab-bad':'ab-warn')+'"><svg><use href="#i-alert"/></svg><div style="flex:1"><b>Cloro bajo</b>Riesgo de verdín en 24–48 h con esta temperatura.'+
+      '<div class="dose"><div><span class="d-lbl">Dosis sugerida</span><b>'+n1(L)+' litros</b></div>'+
+      '<div style="border-left:1px solid rgba(0,0,0,.08);padding-left:9px"><span class="d-lbl">Producto</span><b style="font-size:12.5px">Hipoclorito</b></div></div></div></div>';
+  } else if(v>1.8){
+    html='<div class="alertbox ab-warn"><svg><use href="#i-alert"/></svg><div><b>Cloro alto</b>Avisar al cliente de no bañarse hasta que baje de 2 ppm.</div></div>';
+  }
+  $('#clAlert').innerHTML = html;
+}
+/* --- sal --- */
+function updSa(){
+  const v = parseFloat($('#saRange').value);
+  S.form.sa = v;
+  const b = $('#saVal'); b.textContent = n1(v);
+  const bad = v<3.5||v>5.5, warn = !bad && (v<4.0||v>5.0);
+  b.style.color = bad?'var(--bad)':warn?'var(--warn)':'var(--ok)';
+  let html='';
+  if(v<4.0){
+    const p = S.pool||{vol:100};
+    const kg = Math.round((4.5-v)*p.vol);
+    html='<div class="alertbox ab-warn"><svg><use href="#i-alert"/></svg><div style="flex:1"><b>Sal baja</b>El clorador no genera bien por debajo de 4 g/L.'+
+      '<div class="dose"><div><span class="d-lbl">Aportar</span><b>'+kg+' kg de sal</b></div></div></div></div>';
+  }
+  $('#saAlert').innerHTML = html;
+}
+$('#phRange').addEventListener('input',updPh);
+$('#clRange').addEventListener('input',updCl);
+$('#saRange').addEventListener('input',updSa);
+$('#tpRange').addEventListener('input',function(){ S.form.tp=+this.value; $('#tpVal').textContent=this.value; });
+
+/* --- transparencia --- */
+$$('#segTrans button').forEach(b=> b.onclick = ()=>{
+  $$('#segTrans button').forEach(x=>x.className='');
+  b.className = 'on '+(b.dataset.v==='buena'?'g':b.dataset.v==='regular'?'a':'r');
+  S.form.trans = b.dataset.v;
+  if(b.dataset.v==='turbia') toast('Se abrirá aviso a la oficina','Agua turbia en '+(S.pool?S.pool.name:''),'warn');
+});
+/* --- checklist --- */
+$$('[data-chk]').forEach(s=> s.onclick = ()=> s.classList.toggle('on'));
+
+/* --- productos --- */
+function paintProds(){
+  $$('#prods .prod').forEach(b=>{
+    const name = b.dataset.p;
+    const q = S.form.prods[name];
+    if(q===undefined){ b.classList.remove('on'); b.innerHTML = name; }
+    else{
+      b.classList.add('on');
+      b.innerHTML = name+'<span class="p-qty"><button data-d="-1">−</button><b>'+n1(q)+' '+b.dataset.u+'</b><button data-d="1">+</button></span>';
+    }
+  });
+  $$('#prods .p-qty button').forEach(btn=> btn.onclick = e=>{
+    e.stopPropagation();
+    const b = btn.closest('.prod'), name = b.dataset.p, step = parseFloat(b.dataset.step);
+    let q = S.form.prods[name] + step*parseInt(btn.dataset.d);
+    if(q<=0) delete S.form.prods[name]; else S.form.prods[name]=q;
+    paintProds();
+  });
+}
+$$('#prods .prod').forEach(b=> b.onclick = ()=>{
+  const name = b.dataset.p;
+  if(S.form.prods[name]===undefined) S.form.prods[name] = parseFloat(b.dataset.step);
+  else delete S.form.prods[name];
+  paintProds();
+});
+
+/* --- fotos --- */
+function fakePhoto(i){
+  const g = ['#25C0EE,#0B87B8','#3ECFF0,#0A6E97'][i%2];
+  return '<div class="photo-thumb" style="background:linear-gradient(160deg,'+g+')">'+
+    '<svg viewBox="0 0 160 82" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">'+
+      '<path fill="rgba(255,255,255,.16)" d="M0,40 C30,22 55,58 90,40 C120,25 140,52 160,38 L160,82 L0,82 Z"/>'+
+      '<path fill="rgba(255,255,255,.12)" d="M0,56 C35,42 60,72 95,56 C125,42 145,66 160,54 L160,82 L0,82 Z"/>'+
+    '</svg>'+
+    '<div style="position:absolute;left:6px;bottom:5px;font-size:8px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)">27/08 · 11:0'+(4+i)+'</div>'+
+    '<div class="pt-x">✕</div></div>';
+}
+function bindPhoto(){
+  const b = $('#photoBtn');
+  if(b) b.onclick = ()=>{
+    S.photos++;
+    const zone = $('#photoZone');
+    if(S.photos===1){
+      zone.innerHTML = '<div class="photo-set">'+fakePhoto(0)+
+        '<button class="photo-drop" id="photoBtn" style="height:82px;font-size:10.5px"><svg><use href="#i-cam"/></svg>Otra foto</button></div>';
+    } else {
+      zone.innerHTML = '<div class="photo-set">'+fakePhoto(0)+fakePhoto(1)+'</div>'+
+        '<button class="photo-drop" id="photoBtn" style="height:44px;font-size:10.5px;margin-top:8px"><svg><use href="#i-cam"/></svg>Añadir otra</button>';
+    }
+    bindPhoto();
+    toast('Foto adjuntada al parte','Se guarda con fecha, hora y ubicación','ok');
+  };
+}
+bindPhoto();
+
+/* --- firma --- */
+const cv = $('#sigCanvas'), ctx = cv.getContext('2d');
+function sizeSig(){
+  const r = cv.getBoundingClientRect();
+  if(!r.width) return;
+  cv.width = r.width*2; cv.height = r.height*2;
+  ctx.scale(2,2); ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#1A193A';
+}
+setTimeout(sizeSig,300); window.addEventListener('resize',()=>{ setTimeout(sizeSig,100); });
+let drawing=false;
+function pos(e){ const r=cv.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:t.clientX-r.left, y:t.clientY-r.top}; }
+function start(e){ e.preventDefault(); drawing=true; if(!cv.width) sizeSig(); const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); $('#sigHint').style.display='none'; S.sigDone=true; }
+function move(e){ if(!drawing) return; e.preventDefault(); const p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); }
+function end(){ drawing=false; }
+cv.addEventListener('pointerdown',start); cv.addEventListener('pointermove',move);
+window.addEventListener('pointerup',end);
+function clearSig(){ if(cv.width) ctx.clearRect(0,0,cv.width,cv.height); $('#sigHint').style.display='grid'; S.sigDone=false; }
+$('#sigClear').onclick = clearSig;
+
+function autoSign(){
+  sizeSig();
+  const w = cv.getBoundingClientRect().width;
+  const pts = [[.18,.72],[.24,.42],[.30,.70],[.36,.36],[.42,.66],[.50,.44],[.56,.72],[.63,.40],[.70,.62],[.78,.46],[.84,.60]];
+  $('#sigHint').style.display='none'; S.sigDone=true;
+  ctx.beginPath();
+  let i=0;
+  const h = 118;
+  ctx.moveTo(pts[0][0]*w, pts[0][1]*h);
+  const iv = setInterval(()=>{
+    i++;
+    if(i>=pts.length){ clearInterval(iv); return; }
+    ctx.quadraticCurveTo(pts[i-1][0]*w, pts[i-1][1]*h, pts[i][0]*w, pts[i][1]*h);
+    ctx.stroke();
+  }, 60);
+}
+
+/* --- incidencia --- */
+$('#btnIncid').onclick = ()=>{
+  $('#obs').value = $('#obs').value || 'Tapa de skimmer 2 rota, hace falta recambio.';
+  toast('Incidencia abierta','Le llega a la oficina con foto y ubicación','warn');
+};
+$('#cfgAdd').onclick = ()=>{
+  toast('Este bloque es vuestro','Cuando nos paséis los campos definitivos los montamos aquí','info');
+};
+
+/* ============================================================
+   APP · MODO SIN COBERTURA
+   ============================================================ */
+function paintNet(){
+  $('#sbNet').innerHTML = S.offline
+    ? '<svg><use href="#i-wifioff"/></svg>'
+    : '<svg><use href="#i-wifi"/></svg>';
+  $('#sbNet').className = 'sb-ico'+(S.offline?' sb-off':'');
+  $('#saveTxt').textContent = S.offline ? 'Guardar (sin red)' : 'Guardar parte';
+  $('#btnSave').classList.toggle('offline', S.offline);
+  $('#saveInfo').innerHTML = S.offline
+    ? 'Sin cobertura<br><b style="color:var(--warn)">se enviará al recuperar señal</b>'
+    : 'Se guarda en el móvil<br>y sube solo a la oficina';
+  paintQueue();
+}
+function paintQueue(){
+  $('#queueBox').innerHTML = S.queue.length
+    ? '<div class="queue-badge"><svg><use href="#i-cloud"/></svg><b>'+S.queue.length+'</b> parte'+(S.queue.length>1?'s':'')+' esperando cobertura</div>'
+    : '';
+}
+$('#swOffline').onclick = ()=>{
+  S.offline = !S.offline;
+  $('#swOffline').classList.toggle('on', S.offline);
+  paintNet();
+  if(S.offline) toast('Sin cobertura','El operario puede seguir trabajando igual','warn');
+  else if(S.queue.length) flushQueue();
+  else toast('Cobertura recuperada','Nada pendiente de enviar','ok');
+};
+async function flushQueue(){
+  toast('Cobertura recuperada','Enviando '+S.queue.length+' parte(s) a la oficina…','info');
+  while(S.queue.length){
+    const p = S.queue.shift();
+    paintQueue();
+    await wait(700);
+    pushParte(p);
+  }
+  toast('Todo sincronizado','La oficina ya lo tiene todo','ok');
+}
+
+/* ============================================================
+   APP · GUARDAR PARTE
+   ============================================================ */
+function replayTick(){
+  const t = $('#tickSvg');
+  const c = t.cloneNode(true);
+  t.parentNode.replaceChild(c,t);
+  c.id='tickSvg';
+  c.classList.toggle('off', S.offline);
+}
+
+$('#btnSave').onclick = ()=>{
+  const p = S.pool; if(!p) return;
+  const prods = Object.keys(S.form.prods).map(k=>k+' '+n1(S.form.prods[k])).join(', ') || '—';
+  const parte = {
+    h: '11:'+String(Math.floor(Math.random()*5)+10).padStart(2,'0'),
+    pool:p.id, op:S.op, ph:S.form.ph, cl:S.form.cl, prod:prods,
+    sig:S.sigDone?1:0, est: (S.form.ph>7.8||S.form.ph<7.0||S.form.cl<0.4)?'alerta':'ok',
+    obs: $('#obs').value
+  };
+
+  S.st[p.id]='done';
+  p.ph = S.form.ph; p.cl = S.form.cl; p.last='27 ago · '+parte.h;
+  if(HIST[p.id]){ HIST[p.id] = HIST[p.id].slice(1).concat([S.form.ph]); }
+
+  $('#okTitle').textContent = S.offline ? 'Guardado en el móvil' : 'Parte enviado';
+  $('#okText').textContent = p.name+' · '+parte.h;
+  if(S.offline){
+    S.queue.push(parte);
+    $('#okPill').className='sync-pill sp-q';
+    $('#okPill').innerHTML = '<svg><use href="#i-clock"/></svg><span>En cola · se enviará al recuperar cobertura</span>';
+    paintQueue();
+    toast('Guardado sin cobertura','El parte no se pierde: sube solo al haber señal','warn');
+  } else {
+    $('#okPill').className='sync-pill sp-ok';
+    $('#okPill').innerHTML = '<svg><use href="#i-cloud"/></svg><span>Sincronizado con la oficina</span>';
+    pushParte(parte);
+    toast('Parte recibido en oficina', p.name+' · pH '+n1(parte.ph), 'ok');
+  }
+  renderRuta();
+  goScreen('s-ok');
+};
+$('#btnSeeOffice').onclick = ()=>{ setView('office'); showPage('dash'); };
+
+function pushParte(parte){
+  S.partes.unshift(parte);
+  S.feed.unshift({tipo:'parte', pool:parte.pool, op:parte.op, h:parte.h, ph:parte.ph, fresh:true, est:parte.est});
+  if(parte.est==='alerta'){
+    S.feed.unshift({tipo:'aviso', pool:parte.pool, op:parte.op, h:parte.h, ph:parte.ph, fresh:true});
+  }
+  if(parte.obs){
+    S.feed.splice(1,0,{tipo:'nota', pool:parte.pool, op:parte.op, h:parte.h, txt:parte.obs, fresh:true});
+  }
+  renderOffice();
+  const el = $('#mp-'+parte.pool);
+  if(el){ el.classList.add('pulsing'); setTimeout(()=>el.classList.remove('pulsing'), 6000); }
+}
+
+/* ============================================================
+   OFICINA
+   ============================================================ */
+const PAGES = {
+  dash:     ['Resumen del día','Jueves, 27 de agosto · 38 visitas programadas'],
+  piscinas: ['Piscinas','214 piscinas en mantenimiento · 96 clientes'],
+  clientes: ['Clientes · CRM','13 fichas · 4 estados de contrato'],
+  operarios:['Operarios y rutas','4 operarios en calle hoy'],
+  partes:   ['Partes de mantenimiento','Todo lo que entra desde los móviles'],
+  avisos:   ['Avisos','Generados automáticamente a partir de los partes']
+};
+function showPage(p){
+  $$('.opage').forEach(x=>x.classList.remove('active'));
+  $('#op-'+p).classList.add('active');
+  $$('.onav').forEach(x=>x.classList.toggle('active', x.dataset.page===p));
+  $('#oTitle').textContent = PAGES[p][0];
+  $('#oSub').textContent = PAGES[p][1];
+  $('.oscroll').scrollTop = 0;
+}
+$$('.onav').forEach(b=> b.onclick = ()=> showPage(b.dataset.page));
+$$('[data-page-jump]').forEach(b=> b.onclick = ()=> showPage(b.dataset.pageJump));
+
+/* --- feed --- */
+function renderFeed(){
+  $('#feed').innerHTML = S.feed.slice(0,14).map(f=>{
+    const p = POOLS.filter(x=>x.id===f.pool)[0] || {name:'—'};
+    const o = opById(f.op) || {name:'—',ini:'—',color:'#94A3B8'};
+    let ico='i-check', col='i-green', txt='';
+    if(f.tipo==='parte'){
+      txt = '<b>'+o.name.split(' ')[0]+'</b> ha cerrado el parte de <b>'+p.name+'</b>';
+      if(f.est==='alerta'){ ico='i-alert'; col='i-red'; }
+    } else if(f.tipo==='aviso'){
+      ico='i-alert'; col='i-red';
+      txt = 'Aviso automático: <b>'+p.name+'</b> con pH '+n1(f.ph)+' fuera de rango';
+    } else {
+      ico='i-pen'; col='i-amber';
+      txt = 'Nota de <b>'+o.name.split(' ')[0]+'</b> en '+p.name+': «'+f.txt+'»';
+    }
+    return '<div class="feed-item'+(f.fresh?' fresh':'')+'">'+
+      '<div class="fi-ico '+col+'"><svg><use href="#'+ico+'"/></svg></div>'+
+      '<div class="fi-b"><p>'+txt+'</p>'+
+      '<small>'+f.h+' · '+p.pob+(f.fresh?' <span class="new-pill">NUEVO</span>':'')+'</small></div></div>';
+  }).join('');
+  S.feed.forEach(f=>{ f.fresh=false; });
+}
+
+/* --- mapa --- */
+let mapFilter='all';
+function renderMap(){
+  const tip = $('#maptip');
+  $('#mapDots').innerHTML = POOLS.map(p=>{
+    const pend = p.hoy && S.st[p.id]!=='done';
+    const e = estado(p);
+    if(mapFilter==='hoy' && !p.hoy) return '';
+    if(mapFilter==='alerta' && e!=='bad') return '';
+    const col = pend ? '#14ACE3' : e==='bad' ? '#E0364F' : e==='warn' ? '#E8940C' : '#12A150';
+    return '<g class="mp" id="mp-'+p.id+'" data-p="'+p.id+'">'+
+      '<circle class="halo" cx="'+p.x+'" cy="'+p.y+'" r="5" fill="'+col+'" opacity="0"/>'+
+      '<circle class="core" cx="'+p.x+'" cy="'+p.y+'" r="5" fill="'+col+'" stroke="#fff" stroke-width="1.8"/>'+
+    '</g>';
+  }).join('');
+  $$('#mapDots .mp').forEach(g=>{
+    g.addEventListener('mouseenter', e=>{
+      const p = POOLS.filter(x=>x.id===g.dataset.p)[0];
+      const box = $('#mapbox').getBoundingClientRect();
+      const c = g.querySelector('.core').getBoundingClientRect();
+      tip.innerHTML = '<b>'+p.name+'</b>'+cliById(p.cli).name+
+        '<div class="mt-r"><span>pH '+n1(p.ph)+'</span><span>Cl '+n1(p.cl)+'</span><span>'+p.vol+' m³</span></div>'+
+        '<div class="mt-r"><span>'+opById(p.op).name+' · '+p.last+'</span></div>';
+      tip.style.left = (c.left-box.left+c.width/2)+'px';
+      tip.style.top  = (c.top-box.top)+'px';
+      tip.classList.add('on');
+    });
+    g.addEventListener('mouseleave', ()=> tip.classList.remove('on'));
+    g.addEventListener('click', ()=>{ showPage('piscinas'); });
+  });
+}
+$$('[data-map]').forEach(b=> b.onclick = ()=>{
+  $$('[data-map]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); mapFilter=b.dataset.map; renderMap();
+});
+
+/* --- gráfico pH cartera --- */
+function renderChart(){
+  const vals=[7.55,7.48,7.52,7.61,7.58,7.46,7.43];
+  const lbl=['S28','S29','S30','S31','S32','S33','S34'];
+  const W=460,H=180,PL=30,PR=10,PT=14,PB=26;
+  const min=7.2,max=7.8;
+  const px=i=>PL+i*((W-PL-PR)/(vals.length-1));
+  const py=v=>PT+(1-(v-min)/(max-min))*(H-PT-PB);
+  const line=vals.map((v,i)=>px(i)+','+py(v)).join(' ');
+  const area='M'+px(0)+','+(H-PB)+' L'+vals.map((v,i)=>px(i)+','+py(v)).join(' L')+' L'+px(vals.length-1)+','+(H-PB)+' Z';
+  let g='';
+  [7.2,7.4,7.6,7.8].forEach(v=>{
+    g+='<line class="c-grid" x1="'+PL+'" y1="'+py(v)+'" x2="'+(W-PR)+'" y2="'+py(v)+'"/>'+
+       '<text class="c-lbl" x="'+(PL-7)+'" y="'+(py(v)+3)+'" text-anchor="end">'+n1(v)+'</text>';
+  });
+  const dots=vals.map((v,i)=>'<circle class="c-dot" cx="'+px(i)+'" cy="'+py(v)+'" r="4" fill="#14ACE3"/>').join('');
+  const xl=lbl.map((l,i)=>'<text class="c-lbl" x="'+px(i)+'" y="'+(H-8)+'" text-anchor="middle">'+l+'</text>').join('');
+  $('#chartPh').innerHTML='<svg viewBox="0 0 '+W+' '+H+'">'+
+    '<rect class="c-band" x="'+PL+'" y="'+py(7.6)+'" width="'+(W-PL-PR)+'" height="'+(py(7.2)-py(7.6))+'"/>'+
+    g+'<path class="c-area" d="'+area+'" fill="#14ACE3"/>'+
+    '<polyline class="c-line" points="'+line+'" stroke="#14ACE3"/>'+dots+xl+'</svg>'+
+    '<div style="display:flex;gap:16px;margin-top:10px;font-size:11px;color:var(--slate);font-weight:700">'+
+    '<span><i style="display:inline-block;width:10px;height:3px;background:#14ACE3;border-radius:2px;margin-right:6px;vertical-align:middle"></i>pH medio semanal</span>'+
+    '<span><i style="display:inline-block;width:10px;height:8px;background:#12A150;opacity:.2;border-radius:2px;margin-right:6px;vertical-align:middle"></i>Rango ideal</span>'+
+    '<span style="margin-left:auto;color:var(--ok)">▼ tendencia corregida tras los avisos</span></div>';
+}
+
+/* --- tabla piscinas --- */
+let poolFilter='all';
+function renderPiscinas(){
+  const rows = POOLS.filter(p=>{
+    if(poolFilter==='hoy') return p.hoy;
+    if(poolFilter==='alerta') return estado(p)!=='ok';
+    if(poolFilter==='salada') return p.trat==='salada';
+    if(poolFilter==='cloro') return p.trat==='cloro';
+    return true;
+  });
+  $('#fcAll').textContent = POOLS.length;
+  $('#tbPiscinas').innerHTML = rows.map(p=>{
+    const o = opById(p.op), e = estado(p);
+    const phc = e==='bad'?'v-bad':e==='warn'?'v-warn':'v-ok';
+    const clc = (p.cl<0.4||p.cl>2.4)?'v-bad':(p.cl<0.6||p.cl>1.8)?'v-warn':'v-ok';
+    return '<tr data-cli="'+p.cli+'">'+
+      '<td><div class="t-name">'+p.name+'</div><div class="t-sub">'+p.dir+'</div></td>'+
+      '<td>'+cliById(p.cli).name+'</td>'+
+      '<td>'+p.pob+'</td>'+
+      '<td>'+p.vol+' m³</td>'+
+      '<td><span class="tag '+(p.trat==='salada'?'salt':'')+'">'+(p.trat==='salada'?'Sal':'Cloro')+'</span></td>'+
+      '<td><span class="val '+phc+'">'+n1(p.ph)+'</span></td>'+
+      '<td><span class="val '+clc+'">'+n1(p.cl)+'</span></td>'+
+      '<td style="white-space:nowrap">'+p.last+'</td>'+
+      '<td><div class="who"><span class="avat" style="background:'+o.color+'">'+o.ini+'</span>'+o.name.split(' ')[0]+'</div></td>'+
+      '<td><svg style="width:15px;height:15px;color:#C3D5E2" fill="none" stroke="currentColor" stroke-width="2.5"><use href="#i-right"/></svg></td>'+
+    '</tr>';
+  }).join('');
+  $$('#tbPiscinas tr').forEach(r=> r.onclick = ()=> openCliente(r.dataset.cli));
+}
+$$('[data-fp]').forEach(b=> b.onclick = ()=>{
+  $$('[data-fp]').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); poolFilter=b.dataset.fp; renderPiscinas();
+});
+
+/* --- partes --- */
+function renderPartes(){
+  $('#badgePartes').textContent = S.partes.length;
+  $('#kpiPartes').textContent = S.partes.length;
+  const alertas = POOLS.filter(p=>estado(p)==='bad').length;
+  $('#kpiAlert').textContent = alertas;
+  $('#badgeAvisos').textContent = alertas;
+  $('#tbPartes').innerHTML = S.partes.map((t,i)=>{
+    const p = POOLS.filter(x=>x.id===t.pool)[0]||{name:'—',pob:''};
+    const o = opById(t.op);
+    const phc = (t.ph>7.8||t.ph<7.0)?'v-bad':(t.ph>7.6||t.ph<7.2)?'v-warn':'v-ok';
+    return '<tr class="'+(i===0&&t.nuevo!==false?'':'')+'">'+
+      '<td><b>'+t.h+'</b></td>'+
+      '<td><div class="t-name">'+p.name+'</div><div class="t-sub">'+p.pob+'</div></td>'+
+      '<td><div class="who"><span class="avat" style="background:'+o.color+'">'+o.ini+'</span>'+o.name.split(' ')[0]+'</div></td>'+
+      '<td><span class="val '+phc+'">'+n1(t.ph)+'</span></td>'+
+      '<td><span class="val v-neutral">'+n1(t.cl)+'</span></td>'+
+      '<td style="font-size:11.5px;color:var(--slate)">'+t.prod+'</td>'+
+      '<td>'+(t.sig?'<span style="color:var(--ok);font-weight:700;font-size:11.5px">✓ firmado</span>':'<span style="color:var(--mute);font-size:11.5px">—</span>')+'</td>'+
+      '<td>'+(t.est==='alerta'?'<span class="tag bad">Aviso</span>':'<span class="tag ok">Correcto</span>')+'</td>'+
+    '</tr>';
+  }).join('');
+}
+
+/* --- avisos --- */
+function renderAvisos(){
+  const list = POOLS.filter(p=>estado(p)!=='ok');
+  $('#avisosList').innerHTML = list.map(p=>{
+    const e = estado(p), o = opById(p.op);
+    const razon = p.ph>7.8?'pH alto ('+n1(p.ph)+')':p.ph<7.0?'pH bajo ('+n1(p.ph)+')':p.cl<0.6?'Cloro bajo ('+n1(p.cl)+' ppm)':'Valores en el límite';
+    return '<div class="alertbox '+(e==='bad'?'ab-bad':'ab-warn')+'" style="align-items:center">'+
+      '<svg><use href="#i-alert"/></svg>'+
+      '<div style="flex:1"><b>'+p.name+' · '+razon+'</b>'+
+      cliById(p.cli).name+' · '+p.pob+' · última visita '+p.last+' ('+o.name+')</div>'+
+      '<button class="btn btn-sm" style="background:#fff;border:1px solid rgba(0,0,0,.1)">Programar visita</button>'+
+    '</div>';
+  }).join('') || '<div style="text-align:center;color:var(--mute);font-size:12.5px;padding:26px">Sin avisos abiertos. Todo en rango.</div>';
+}
+
+/* --- operarios --- */
+function renderOperarios(){
+  const html = OPS.map(o=>{
+    const mine = POOLS.filter(p=>p.op===o.id && p.hoy);
+    const done = mine.filter(p=>S.st[p.id]==='done').length;
+    const pct = mine.length? Math.round(done/mine.length*100):0;
+    return '<div class="op-card">'+
+      '<div class="op-head">'+
+        '<span class="avat" style="background:'+o.color+'">'+o.ini+'</span>'+
+        '<div><b>'+o.name+'</b><small>'+o.zona+' · '+o.km+' km</small></div>'+
+        '<span class="op-live" style="background:'+(pct===100?'var(--ok-bg)':'#E8F6FD')+';color:'+(pct===100?'var(--ok)':'var(--blue-d)')+'">'+
+          (pct===100?'Ruta acabada':'<span class="live-dot" style="background:currentColor"></span> En ruta')+'</span>'+
+      '</div>'+
+      '<div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:6px">'+
+        '<span style="color:var(--slate)">'+done+' de '+mine.length+' piscinas</span><span style="color:var(--navy)">'+pct+'%</span></div>'+
+        '<div class="bar"><i style="width:'+pct+'%;background:'+o.color+'"></i></div></div>'+
+      '<div class="op-pools">'+mine.map(p=>{
+        const d = S.st[p.id]==='done';
+        return '<span class="op-pool"><i style="background:'+(d?'#12A150':'#CBD9E4')+'"></i>'+p.name.split(' · ')[0]+'</span>';
+      }).join('')+'</div>'+
+      '<button class="btn btn-ghost btn-sm" data-asop="'+o.id+'"><svg><use href="#i-eye"/></svg> Ver su app</button>'+
+    '</div>';
+  }).join('');
+  $('#opGrid').innerHTML = html;
+  $('#opMini').innerHTML = OPS.map(o=>{
+    const mine = POOLS.filter(p=>p.op===o.id && p.hoy);
+    const done = mine.filter(p=>S.st[p.id]==='done').length;
+    const pct = mine.length? Math.round(done/mine.length*100):0;
+    return '<div>'+
+      '<div style="display:flex;align-items:center;gap:9px;margin-bottom:7px">'+
+      '<span class="avat" style="background:'+o.color+'">'+o.ini+'</span>'+
+      '<b style="font-size:12.5px">'+o.name+'</b>'+
+      '<span style="margin-left:auto;font-size:11px;font-weight:700;color:var(--slate)">'+done+'/'+mine.length+'</span></div>'+
+      '<div class="bar"><i style="width:'+pct+'%;background:'+o.color+'"></i></div></div>';
+  }).join('');
+  $$('[data-asop]').forEach(b=> b.onclick = ()=>{
+    S.op = b.dataset.asop;
+    $$('#opSwitch [data-op]').forEach(x=>{
+      const o = opById(x.dataset.op);
+      x.style.background = x.dataset.op===S.op ? o.color : 'rgba(255,255,255,.12)';
+    });
+    renderRuta(); goScreen('s-ruta'); setView('app');
+    toast('Vista de operario','Así ve '+opById(S.op).name+' su jornada','info');
+  });
+}
+
+/* --- CRM: kanban --- */
+function kcard(c){
+  const o = opById(c.op);
+  const pools = POOLS.filter(p=>p.cli===c.id).length;
+  return '<div class="kcard" draggable="true" data-c="'+c.id+'">'+
+    '<div class="kc-grip"><svg><use href="#i-grip"/></svg></div>'+
+    '<h4>'+c.name+'</h4>'+
+    '<div class="kc-loc"><svg><use href="#i-pin"/></svg>'+c.pob+' · '+c.tipo+'</div>'+
+    '<div class="kc-meta">'+
+      '<span class="tag">'+(pools||1)+' piscina'+((pools||1)>1?'s':'')+'</span>'+
+      '<span class="tag salt">'+c.freq+'</span>'+
+    '</div>'+
+    '<div class="kc-foot">'+
+      '<span class="avat" style="background:'+o.color+';width:22px;height:22px;font-size:9px">'+o.ini+'</span>'+
+      '<span style="font-size:10.5px;color:var(--mute);font-weight:600">'+o.name.split(' ')[0]+'</span>'+
+      '<span class="k-money">'+c.eur+' €/mes</span>'+
+    '</div></div>';
+}
+function renderKanban(){
+  $('#kanban').innerHTML = COLS.map(col=>{
+    const items = CLIENTES.filter(c=>c.col===col.id);
+    const tot = items.reduce((a,b)=>a+b.eur,0);
+    return '<div class="kcol" data-col="'+col.id+'">'+
+      '<div class="kcol-h"><i style="background:'+col.c+'"></i>'+col.t+'<span class="kn">'+items.length+'</span></div>'+
+      '<div class="kbody">'+items.map(kcard).join('')+'</div>'+
+      '<div style="text-align:center;font-size:10.5px;font-weight:700;color:var(--mute);padding:6px 0 2px">'+tot.toLocaleString('es-ES')+' €/mes</div>'+
+    '</div>';
+  }).join('');
+  bindDnD();
+}
+function bindDnD(){
+  let dragged=null;
+  $$('.kcard').forEach(card=>{
+    card.addEventListener('dragstart', e=>{ dragged=card; card.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; try{e.dataTransfer.setData('text/plain',card.dataset.c);}catch(_){} });
+    card.addEventListener('dragend', ()=>{ card.classList.remove('dragging'); dragged=null; });
+    card.addEventListener('click', e=>{ if(!e.target.closest('.kc-grip')) openCliente(card.dataset.c); });
+  });
+  $$('.kcol').forEach(col=>{
+    col.addEventListener('dragover', e=>{ e.preventDefault(); col.classList.add('over'); });
+    col.addEventListener('dragleave', ()=> col.classList.remove('over'));
+    col.addEventListener('drop', e=>{
+      e.preventDefault(); col.classList.remove('over');
+      if(!dragged) return;
+      const c = CLIENTES.filter(x=>x.id===dragged.dataset.c)[0];
+      const nuevo = col.dataset.col;
+      if(c.col===nuevo) return;
+      const antes = COLS.filter(x=>x.id===c.col)[0].t;
+      c.col = nuevo;
+      renderKanban(); renderFichas();
+      toast(c.name, antes+'  →  '+COLS.filter(x=>x.id===nuevo)[0].t, 'ok');
+    });
+  });
+}
+$$('[data-crm]').forEach(b=> b.onclick = ()=>{
+  $$('[data-crm]').forEach(x=>x.className='');
+  b.className='on';
+  const t = b.dataset.crm==='tablero';
+  $('#crmTablero').style.display = t?'block':'none';
+  $('#crmFichas').style.display  = t?'none':'block';
+});
+function renderFichas(){
+  $('#fichasGrid').innerHTML = CLIENTES.map(c=>{
+    const o = opById(c.op), col = COLS.filter(x=>x.id===c.col)[0];
+    const pools = POOLS.filter(p=>p.cli===c.id).length||1;
+    return '<div class="kpi" data-c="'+c.id+'" style="cursor:pointer">'+
+      '<div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px">'+
+        '<span class="avat" style="background:linear-gradient(135deg,'+o.color+',#0A5F87);width:36px;height:36px;border-radius:11px;font-size:12px">'+c.name.substring(0,2).toUpperCase()+'</span>'+
+        '<div style="flex:1;min-width:0"><b style="font-size:13.5px;letter-spacing:-.01em;line-height:1.25;display:block">'+c.name+'</b>'+
+        '<span style="font-size:10.5px;color:var(--mute);font-weight:600">'+c.pob+' · '+c.tipo+'</span></div>'+
+      '</div>'+
+      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">'+
+        '<span class="tag" style="background:'+col.c+'20;color:'+col.c+'">'+col.t+'</span>'+
+        '<span class="tag">'+pools+' piscina'+(pools>1?'s':'')+'</span>'+
+      '</div>'+
+      '<div style="display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line-2)">'+
+        '<svg style="width:13px;height:13px;color:var(--mute)" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-call"/></svg>'+
+        '<span style="font-size:11px;color:var(--slate);font-weight:600">'+c.tel+'</span>'+
+        '<span style="margin-left:auto;font-size:13px;font-weight:800;color:var(--navy)">'+c.eur+' €</span>'+
+      '</div></div>';
+  }).join('');
+  $$('#fichasGrid [data-c]').forEach(k=> k.onclick = ()=> openCliente(k.dataset.c));
+}
+
+/* --- modal cliente --- */
+function openCliente(id){
+  const c = cliById(id);
+  const o = opById(c.op);
+  const col = COLS.filter(x=>x.id===c.col)[0];
+  const pools = POOLS.filter(p=>p.cli===c.id);
+  const visitas = S.partes.filter(t=>{ const p=POOLS.filter(x=>x.id===t.pool)[0]; return p && p.cli===c.id; });
+
+  $('#modal').innerHTML =
+  '<div class="modal-hero"><div class="mh-top">'+
+    '<div class="mh-av">'+c.name.substring(0,2).toUpperCase()+'</div>'+
+    '<div style="flex:1"><h3>'+c.name+'</h3>'+
+      '<div class="mh-sub">'+
+        '<span><svg><use href="#i-pin"/></svg>'+c.pob+'</span>'+
+        '<span><svg><use href="#i-call"/></svg>'+c.tel+'</span>'+
+        '<span><svg><use href="#i-mail"/></svg>'+c.mail+'</span>'+
+      '</div>'+
+      '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">'+
+        '<span class="tag" style="background:'+col.c+';color:#fff">'+col.t+'</span>'+
+        '<span class="tag" style="background:rgba(255,255,255,.16);color:#fff">'+c.freq+'</span>'+
+        '<span class="tag" style="background:rgba(255,255,255,.16);color:#fff">Cliente desde '+c.desde+'</span>'+
+      '</div>'+
+    '</div>'+
+    '<button class="modal-x" id="mx"><svg><use href="#i-x"/></svg></button>'+
+  '</div></div>'+
+  '<div class="mtabs">'+
+    '<button class="mtab on" data-m="datos">Datos</button>'+
+    '<button class="mtab" data-m="piscinas">Piscinas ('+pools.length+')</button>'+
+    '<button class="mtab" data-m="visitas">Historial de visitas</button>'+
+    '<button class="mtab" data-m="factu">Facturación</button>'+
+    '<button class="mtab" data-m="docs">Documentos</button>'+
+  '</div>'+
+  '<div class="modal-b">'+
+
+  '<div class="mpane on" data-p="datos">'+
+    '<div class="infogrid">'+
+      '<div class="infocell"><span>Persona de contacto</span><b>'+c.pers+'</b></div>'+
+      '<div class="infocell"><span>Teléfono</span><b class="link">'+c.tel+'</b></div>'+
+      '<div class="infocell"><span>Email</span><b class="link" style="font-size:12px">'+c.mail+'</b></div>'+
+      '<div class="infocell"><span>Población</span><b>'+c.pob+'</b></div>'+
+      '<div class="infocell"><span>Tipo de cliente</span><b>'+c.tipo+'</b></div>'+
+      '<div class="infocell"><span>Operario asignado</span><b>'+o.name+'</b></div>'+
+      '<div class="infocell"><span>Frecuencia</span><b>'+c.freq+'</b></div>'+
+      '<div class="infocell"><span>Cuota mensual</span><b>'+c.eur+' €</b></div>'+
+    '</div>'+
+    '<div style="margin-top:16px"><div class="sect-t">Comunicación reciente</div>'+
+    '<div class="tline">'+
+      '<div class="tl-item ok"><div class="tl-d">Hoy · 09:12</div><div class="tl-t">WhatsApp enviado</div><div class="tl-x">Informe de la visita del martes con analítica y fotos.</div></div>'+
+      '<div class="tl-item"><div class="tl-d">24 ago</div><div class="tl-t">Llamada de '+c.pers+'</div><div class="tl-x">Pregunta por la temperatura del agua para el fin de semana.</div></div>'+
+      '<div class="tl-item warn"><div class="tl-d">18 ago</div><div class="tl-t">Presupuesto de reparación</div><div class="tl-x">Cambio de proyector LED · 240 € · pendiente de respuesta.</div></div>'+
+    '</div></div>'+
+  '</div>'+
+
+  '<div class="mpane" data-p="piscinas">'+
+    (pools.length? pools.map(p=>{
+      const e=estado(p);
+      return '<div class="infocell" style="margin-bottom:9px;display:flex;align-items:center;gap:13px">'+
+        '<div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(160deg,#25C0EE,#0A5F87);flex-shrink:0"></div>'+
+        '<div style="flex:1"><b style="margin:0">'+p.name+'</b>'+
+        '<span style="text-transform:none;letter-spacing:0;font-size:11px;color:var(--mute);font-weight:600;margin-top:3px">'+p.dir+' · '+p.vol+' m³ · '+(p.trat==='salada'?'cloración salina':'cloro')+'</span></div>'+
+        '<span class="val '+(e==='bad'?'v-bad':e==='warn'?'v-warn':'v-ok')+'">pH '+n1(p.ph)+'</span>'+
+        '<span class="val v-neutral">Cl '+n1(p.cl)+'</span>'+
+      '</div>';
+    }).join('') : '<div style="color:var(--mute);font-size:12.5px">Todavía sin piscinas dadas de alta (cliente en fase de presupuesto).</div>')+
+  '</div>'+
+
+  '<div class="mpane" data-p="visitas">'+
+    '<table class="tbl" style="background:#fff;border-radius:12px"><thead><tr><th>Fecha</th><th>Piscina</th><th>Operario</th><th>pH</th><th>Cloro</th><th>Firma</th></tr></thead><tbody>'+
+    (visitas.length? visitas.map(t=>{
+      const p=POOLS.filter(x=>x.id===t.pool)[0], oo=opById(t.op);
+      const phc=(t.ph>7.8||t.ph<7.0)?'v-bad':(t.ph>7.6||t.ph<7.2)?'v-warn':'v-ok';
+      return '<tr><td><b>27 ago</b> '+t.h+'</td><td>'+p.name+'</td>'+
+      '<td><div class="who"><span class="avat" style="background:'+oo.color+'">'+oo.ini+'</span>'+oo.name.split(' ')[0]+'</div></td>'+
+      '<td><span class="val '+phc+'">'+n1(t.ph)+'</span></td><td><span class="val v-neutral">'+n1(t.cl)+'</span></td>'+
+      '<td>'+(t.sig?'✓':'—')+'</td></tr>';
+    }).join('') : '<tr><td colspan="6" style="color:var(--mute);text-align:center;padding:20px">Sin visitas registradas hoy.</td></tr>')+
+    '</tbody></table>'+
+    '<div class="alertbox ab-blue" style="margin-top:12px"><svg><use href="#i-file"/></svg><div><b>Informe mensual automático</b>Al cerrar el mes, este historial se convierte en un PDF con analíticas, fotos y firmas que se envía al cliente sin que nadie lo prepare.</div></div>'+
+  '</div>'+
+
+  '<div class="mpane" data-p="factu">'+
+    '<div class="infogrid" style="margin-bottom:14px">'+
+      '<div class="infocell"><span>Cuota mensual</span><b>'+c.eur+' €</b></div>'+
+      '<div class="infocell"><span>Forma de pago</span><b>Domiciliado</b></div>'+
+      '<div class="infocell"><span>Facturado 2026</span><b>'+(c.eur*8).toLocaleString('es-ES')+' €</b></div>'+
+      '<div class="infocell"><span>Pendiente</span><b style="color:var(--ok)">0 €</b></div>'+
+    '</div>'+
+    '<table class="tbl" style="background:#fff;border-radius:12px"><thead><tr><th>Factura</th><th>Concepto</th><th>Importe</th><th>Estado</th></tr></thead><tbody>'+
+      ['ago','jul','jun'].map((m,i)=>'<tr><td><b>2026/'+(140-i)+'</b></td><td>Mantenimiento '+m+'. + productos</td><td><b>'+(c.eur+[38,0,22][i])+' €</b></td><td><span class="tag '+(i===0?'warn':'ok')+'">'+(i===0?'Emitida':'Cobrada')+'</span></td></tr>').join('')+
+    '</tbody></table>'+
+  '</div>'+
+
+  '<div class="mpane" data-p="docs">'+
+    '<div class="infogrid">'+
+      ['Contrato de mantenimiento.pdf','Analítica oficial 2026.pdf','Presupuesto proyector LED.pdf','Ficha técnica depuradora.pdf'].map(d=>
+      '<div class="infocell" style="display:flex;align-items:center;gap:11px"><svg style="width:20px;height:20px;color:var(--blue-d);flex-shrink:0" fill="none" stroke="currentColor" stroke-width="2"><use href="#i-file"/></svg>'+
+      '<div><b style="font-size:12px;margin:0">'+d+'</b><span style="text-transform:none;letter-spacing:0;font-size:10px;color:var(--mute);font-weight:600">PDF · subido este año</span></div></div>').join('')+
+    '</div>'+
+    '<div class="alertbox ab-blue" style="margin-top:12px"><svg><use href="#i-shield"/></svg><div><b>Todo en un sitio</b>Contratos, analíticas oficiales y presupuestos colgando de la ficha del cliente, accesibles también desde el móvil del operario.</div></div>'+
+  '</div>'+
+
+  '</div>';
+
+  $('#modalBg').classList.add('on');
+  $('#mx').onclick = closeModal;
+  $$('#modal .mtab').forEach(t=> t.onclick = ()=>{
+    $$('#modal .mtab').forEach(x=>x.classList.remove('on'));
+    t.classList.add('on');
+    $$('#modal .mpane').forEach(p=>p.classList.toggle('on', p.dataset.p===t.dataset.m));
+  });
+}
+function closeModal(){ $('#modalBg').classList.remove('on'); }
+$('#modalBg').addEventListener('click', e=>{ if(e.target.id==='modalBg') closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeModal(); endTour(); } });
+
+function renderOffice(){
+  renderFeed(); renderMap(); renderPiscinas(); renderPartes();
+  renderAvisos(); renderOperarios(); renderChart();
+}
+
+/* ============================================================
+   SINCRONIZACIÓN (vista 3)
+   ============================================================ */
+function movePkt(x,y,op){
+  const p = $('#pkt');
+  p.setAttribute('transform','translate('+x+','+y+')');
+  p.style.opacity = op;
+}
+async function simular(offline){
+  const msg = $('#sdMsg');
+  $('#sdP1').classList.remove('sd-flow'); $('#sdP2').classList.remove('sd-flow');
+  $('#sdSrv').classList.remove('act'); $('#sdOff').classList.remove('act');
+  movePkt(127,118,0);
+  if(offline){
+    msg.textContent = 'Sin cobertura · el parte se guarda en el móvil y espera';
+    msg.setAttribute('fill','#E8940C');
+    movePkt(127,118,1);
+    for(let i=0;i<3;i++){
+      await wait(360); movePkt(175,118,1);
+      await wait(360); movePkt(127,118,1);
+    }
+    msg.textContent = 'El operario sigue trabajando · 1 parte en cola';
+    await wait(1200);
+    msg.textContent = 'Vuelve la cobertura…';
+    msg.setAttribute('fill','#14ACE3');
+    await wait(700);
+  } else {
+    msg.textContent = 'El operario guarda el parte…';
+    msg.setAttribute('fill','#5D6B7A');
+    movePkt(127,118,1);
+    await wait(600);
+  }
+  $('#sdP1').classList.add('sd-flow');
+  msg.textContent = 'Subiendo al servidor…';
+  for(let i=0;i<=20;i++){ movePkt(127+(450-127)*i/20,118,1); await wait(26); }
+  $('#sdSrv').classList.add('act');
+  $('#sdP1').classList.remove('sd-flow');
+  msg.textContent = 'Guardado y con copia de seguridad';
+  await wait(500);
+  $('#sdP2').classList.add('sd-flow');
+  for(let i=0;i<=20;i++){ movePkt(450+(772-450)*i/20,118,1); await wait(26); }
+  $('#sdOff').classList.add('act');
+  $('#sdP2').classList.remove('sd-flow');
+  movePkt(772,118,0);
+  msg.textContent = offline ? 'La oficina lo recibe en cuanto hay señal · nada se pierde' : 'La oficina ya lo tiene · aviso automático si algo está fuera de rango';
+  msg.setAttribute('fill','#12A150');
+  toast(offline?'Parte recuperado de la cola':'Parte sincronizado','La oficina ya lo ve en su panel','ok');
+}
+$('#btnSim').onclick = ()=> simular(false);
+$('#btnSimOff').onclick = ()=> simular(true);
+
+/* ============================================================
+   TOUR GUIADO
+   ============================================================ */
+const TOUR = [
+  { view:'app', title:'Empecemos por el operario',
+    text:'Esto es lo que Toni ve al abrir la app a primera hora: su ruta del día, cuánto lleva hecho y qué le queda. Nada de papeles ni de llamar a la oficina para saber dónde toca ir.',
+    before: async()=>{ S.op='toni'; renderRuta(); goScreen('s-ruta'); await wait(450); },
+    target:'#phone' },
+
+  { view:'app', title:'Solo ve sus piscinas',
+    text:'Siete piscinas, las suyas. Las de Marc, Joan y Nadia ni aparecen. Podéis comprobarlo cambiando de operario en el panel "Simulador" de la derecha.',
+    before: async()=>{ goScreen('s-ruta'); await wait(300); },
+    target:'#routeList' },
+
+  { view:'app', title:'La piscina que toca ahora',
+    text:'Al entrar ve el volumen, el tipo de tratamiento, la nota que le dejó la oficina y la evolución del pH de las últimas semanas. Aquí ya se ve que esta comunidad viene subiendo desde hace un mes.',
+    before: async()=>{ openPool('p4'); await wait(500); },
+    target:'#pdChart' },
+
+  { view:'app', title:'El parte, sin teclear',
+    text:'Se marca deslizando. El número grande cambia de color según el rango, así que el operario ve si va bien de un vistazo, incluso con el móvil al sol.',
+    before: async()=>{ openParte(); await wait(450); },
+    target:'#fPh' },
+
+  { view:'app', title:'Aquí está la clave',
+    text:'Subimos el pH a 8,1 como si el dosificador hubiese fallado. La app avisa al instante, explica por qué importa y propone la dosis exacta para esos 120 m³. Un operario nuevo no necesita saberse las tablas de memoria.',
+    before: async()=>{
+      const r=$('#phRange');
+      for(let v=7.4; v<=8.1; v+=0.1){ r.value=v.toFixed(1); updPh(); await wait(90); }
+      await wait(400);
+    },
+    target:'#phAlert' },
+
+  { view:'app', title:'Firma del cliente y foto',
+    text:'El cliente firma con el dedo en la pantalla y se adjunta la foto del vaso. Todo queda sellado con fecha, hora y ubicación: es la prueba de que se pasó y de cómo estaba el agua.',
+    before: async()=>{
+      const el=$('#sigpad'); el.scrollIntoView({block:'center'});
+      await wait(400); autoSign(); await wait(800);
+    },
+    target:'#sigpad' },
+
+  { view:'app', title:'Guardar y a la siguiente',
+    text:'Un botón. El parte se graba en el móvil y sale hacia la oficina. Si no hay cobertura, se queda en cola y sube solo más tarde: probadlo con el interruptor "Modo sin cobertura".',
+    before: async()=>{ $('#btnSave').scrollIntoView({block:'center'}); await wait(300); },
+    target:'#btnSave' },
+
+  { view:'office', title:'Y en la oficina, al momento',
+    text:'Mirad la actividad en vivo: el parte de Toni acaba de entrar, con su hora, sus valores y quién lo ha firmado. Nadie ha tenido que llamar ni pasar nada a un Excel.',
+    before: async()=>{ $('#btnSave').click(); await wait(900); setView('office'); showPage('dash'); await wait(400); },
+    target:'#feed' },
+
+  { view:'office', title:'Toda la isla de un vistazo',
+    text:'Cada punto es una piscina. Verde en rango, ámbar a vigilar, rojo fuera de rango y azul las visitas de hoy pendientes. Pasad el ratón por encima de cualquiera para ver su ficha rápida.',
+    before: async()=>{ showPage('dash'); await wait(300); },
+    target:'#mapbox' },
+
+  { view:'office', title:'El CRM, en tablero',
+    text:'Los clientes se ven como tarjetas por estado de contrato. Se arrastran de columna con el ratón: de "Presupuesto enviado" a "Contrato activo" y el histórico se actualiza solo. Haced clic en cualquiera para abrir su ficha completa.',
+    before: async()=>{ showPage('clientes'); await wait(400); },
+    target:'#kanban' },
+
+  { view:'office', title:'La ficha completa del cliente',
+    text:'Datos, sus piscinas, todas las visitas con quién fue y qué midió, facturación y documentos. Esto es lo que sustituye a la carpeta, al cuaderno y a los cuatro Excel.',
+    before: async()=>{ showPage('clientes'); openCliente('c2'); await wait(500); },
+    target:'#modal' },
+
+  { view:'install', title:'Y se instala en 20 segundos',
+    text:'Un enlace por WhatsApp, "Añadir a pantalla de inicio" y el operario tiene el icono de Familypool en el móvil. Ni Play Store, ni navegador, ni actualizaciones que nadie hace.',
+    before: async()=>{ closeModal(); await wait(200); },
+    target:null },
+
+  { view:'install', title:'Eso es todo',
+    text:'Lo que habéis visto es un prototipo: la app real se construye sobre esto con vuestros campos y vuestros procesos. Podéis seguir tocando la demo a vuestro aire — y cuando queráis, nos pasáis los parámetros exactos que medís en cada piscina y cerramos plazos y precio.',
+    before: async()=>{ window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}); await wait(500); },
+    target:null }
+];
+
+function spotOn(sel){
+  const s = $('#spot');
+  if(!sel){ s.classList.remove('on'); return; }
+  const el = $(sel);
+  if(!el){ s.classList.remove('on'); return; }
+  const r = el.getBoundingClientRect();
+  const pad = 8;
+  s.style.left   = (r.left-pad)+'px';
+  s.style.top    = (r.top-pad)+'px';
+  s.style.width  = (r.width+pad*2)+'px';
+  s.style.height = (r.height+pad*2)+'px';
+  s.classList.add('on');
+}
+async function tourGo(i){
+  if(i<0 || i>=TOUR.length){ endTour(); return; }
+  S.tour = i;
+  const st = TOUR[i];
+  $('#spot').classList.remove('on');
+  setView(st.view);
+  await wait(200);
+  if(st.before) await st.before();
+  if(st.target){
+    const el = $(st.target);
+    if(el && st.target!=='#modal' && st.target!=='#phone'){
+      const r = el.getBoundingClientRect();
+      if(r.top<90 || r.bottom>window.innerHeight-220){
+        el.scrollIntoView({block:'center',behavior:'smooth'});
+        await wait(500);
+      }
+    }
+  }
+  $('#tbStep').textContent = 'Paso '+(i+1)+' de '+TOUR.length;
+  $('#tbTitle').textContent = st.title;
+  $('#tbText').textContent = st.text;
+  $('#tbProg').style.width = ((i+1)/TOUR.length*100)+'%';
+  $('#tbPrev').style.visibility = i===0?'hidden':'visible';
+  $('#tbNext').textContent = i===TOUR.length-1 ? 'Terminar' : 'Siguiente';
+  spotOn(st.target);
+}
+function endTour(){
+  S.tour=-1;
+  $('#tourbox').classList.remove('on');
+  $('#spot').classList.remove('on');
+}
+$('#btnTour').onclick = ()=>{ $('#tourbox').classList.add('on'); tourGo(0); };
+$('#tbNext').onclick  = ()=> tourGo(S.tour+1);
+$('#tbPrev').onclick  = ()=> tourGo(S.tour-1);
+$('#tbClose').onclick = endTour;
+window.addEventListener('resize', ()=>{ if(S.tour>=0) spotOn(TOUR[S.tour].target); });
+window.addEventListener('scroll', ()=>{ if(S.tour>=0) spotOn(TOUR[S.tour].target); }, {passive:true});
+
+/* ============================================================
+   RESET
+   ============================================================ */
+$('#btnReset').onclick = ()=>{
+  POOLS.forEach(p=>{ S.st[p.id]=p.st; });
+  POOLS[3].ph=7.9; POOLS[3].cl=0.5; POOLS[3].last='20 ago · 11:12';
+  HIST.p4=[7.4,7.5,7.6,7.7,7.8,7.9];
+  S.partes = PARTES0.slice();
+  S.feed = PARTES0.slice(0,6).map(p=>({tipo:'parte',pool:p.pool,op:p.op,h:p.h,ph:p.ph}));
+  S.queue=[]; S.offline=false; S.op='toni';
+  $('#swOffline').classList.remove('on');
+  $$('#opSwitch [data-op]').forEach(x=>{
+    const o=opById(x.dataset.op);
+    x.style.background = x.dataset.op==='toni' ? o.color : 'rgba(255,255,255,.12)';
+  });
+  paintNet(); renderRuta(); renderOffice(); closeModal(); endTour();
+  goScreen('s-login'); setView('app');
+  toast('Demo reiniciada','Todo vuelve al punto de partida','info');
+};
+
+/* ============================================================
+   ACTIVIDAD SIMULADA (la oficina "respira")
+   ============================================================ */
+const AMBIENTE = [
+  {pool:'p14', op:'joan', ph:7.4, cl:1.1, prod:'Tricloro 3 past.', sig:1, est:'ok'},
+  {pool:'p11', op:'marc', ph:7.5, cl:1.3, prod:'—',                sig:1, est:'ok'},
+  {pool:'p15', op:'joan', ph:7.5, cl:1.6, prod:'Antialgas 0,5 L',  sig:1, est:'ok'}
+];
+let ambIdx=0;
+setInterval(()=>{
+  if(S.view!=='office' || S.tour>=0 || ambIdx>=AMBIENTE.length) return;
+  const a = AMBIENTE[ambIdx++];
+  const parte = Object.assign({}, a, {h:'11:'+String(20+ambIdx*7).padStart(2,'0')});
+  const p = POOLS.filter(x=>x.id===a.pool)[0];
+  S.st[p.id]='done'; p.ph=a.ph; p.cl=a.cl; p.last='27 ago · '+parte.h;
+  pushParte(parte);
+  toast('Nuevo parte recibido', p.name+' · '+opById(a.op).name.split(' ')[0], 'ok');
+}, 26000);
+
+/* ============================================================
+   ARRANQUE
+   ============================================================ */
+renderRuta();
+renderOffice();
+renderKanban();
+renderFichas();
+paintNet();
+
+/* reloj del móvil */
+setInterval(()=>{
+  const d = new Date();
+  $('#sbTime').textContent = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}, 30000);
+
+})();
+</script>
+</body>
+</html>
