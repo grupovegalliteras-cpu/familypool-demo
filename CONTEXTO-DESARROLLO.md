@@ -29,7 +29,8 @@ Hoy gestionan el mantenimiento **en papel / de cabeza**: sin app, sin CRM. Este 
 3. **Permisos por operario**: cada uno ve solo sus piscinas asignadas; la oficina lo ve todo.
 4. Un **CRM visual** con los clientes.
 5. La app tiene que ser **instalable/descargable, no necesariamente de Play Store** — lo que importa es que el empleado no entre por navegador. (Esto abre la puerta a construirla como PWA instalable en vez de nativa — ver § Arquitectura.)
-6. Pidieron una **demo visual antes de comprometerse**, sin la cual no avanzaban. Está entregada (ver § Demo).
+6. **Desde el panel de administración tienen que poder controlarlo todo**: asignar piscinas a operarios, gestionar zonas/rutas, y en general dar de alta/baja y editar todo lo que compone el sistema (clientes, piscinas, operarios, productos…) sin depender de nosotros para cada cambio. No es un panel de solo lectura — es la herramienta de gestión diaria de la oficina.
+7. Pidieron una **demo visual antes de comprometerse**, sin la cual no avanzaban. Está entregada (ver § Demo).
 
 ## 3. Bloqueante antes de presupuestar
 
@@ -92,18 +93,32 @@ Tres perfiles mínimos:
 
 La asignación operario↔piscina la gestiona la oficina (no el operario).
 
-### 5.4 Modelo de datos de partida (a confirmar con los campos reales del cliente)
+### 5.4 El panel de administración tiene que ser de gestión completa, no de solo lectura
+
+Requisito explícito del cliente: **quieren controlarlo todo ellos mismos**, sin depender de nosotros para el día a día. La demo enseña la navegación y el CRM visual, pero cualquier dato que ahí aparece "ya cargado" (piscinas, operarios, zonas) en la app real tiene que poder **crearse, editarse y darse de baja desde el propio panel**. Como mínimo, el panel de administración/oficina debe permitir CRUD completo sobre:
+
+- **Piscinas** — alta/baja, datos (volumen, tipo de tratamiento, dirección/geolocalización) y **reasignación de operario** en cualquier momento (arrastrar de un operario a otro, o por lote si se reorganiza una ruta entera).
+- **Zonas/rutas** — crear y editar las zonas geográficas (hoy son Llucmajor–Palma, Campos–Santanyí, Palma–Calvià, Alcúdia–Pollença, a modo de ejemplo en la demo) y qué piscinas caen en cada una, para poder reorganizar rutas sin tocar código.
+- **Operarios** — alta/baja de usuarios, asignación de zona/piscinas, activar/desactivar acceso (p. ej. si se pierde un móvil o alguien deja la empresa).
+- **Clientes** — alta/baja, datos de contacto, estado de contrato (el tablero CRM de la demo), cuota, frecuencia.
+- **Productos** — catálogo de lo que se aplica en cada parte (nombre, unidad), para que si cambian de proveedor o añaden un producto nuevo no haga falta desarrollo.
+- **Campos del parte de mantenimiento** (una vez definidos con el cliente, § 3) — valorar si conviene que los propios rangos "ideales" por parámetro (ej. pH 7,2–7,6) sean configurables desde el panel en vez de fijos en código, ya que pueden variar por tipo de piscina o cambiar con el tiempo.
+
+Esto condiciona el diseño de backend: no basta con endpoints de lectura para la oficina, hace falta una capa de administración completa desde el arranque, con validaciones (p. ej. no dejar una piscina sin operario asignado, o avisar si se desactiva un operario con partes pendientes).
+
+### 5.5 Modelo de datos de partida (a confirmar con los campos reales del cliente)
 
 Entidades identificadas en la demo, como punto de partida para el diseño de base de datos real:
 
 - **Cliente** (nombre, tipo: hotel/comunidad/particular/agroturismo/restauración/club, población, persona de contacto, teléfono, email, cuota mensual, frecuencia, estado de contrato: presupuesto/activo/renovación/baja, operario asignado)
-- **Piscina** (cliente_id, nombre/ubicación, dirección, volumen m³, tipo de tratamiento: cloro/sal, operario_id asignado, geolocalización para el mapa)
+- **Zona** (nombre, operario_id asignado — para agrupar piscinas y organizar rutas desde el panel, editable sin tocar código)
+- **Piscina** (cliente_id, zona_id, nombre/ubicación, dirección, volumen m³, tipo de tratamiento: cloro/sal, operario_id asignado, geolocalización para el mapa)
 - **Parte de mantenimiento** (piscina_id, operario_id, fecha/hora, **campos de análisis — pendientes de definir con el cliente**, checklist de trabajos realizados, productos aplicados + cantidad, fotos, firma del cliente, observaciones, estado: ok/alerta)
 - **Producto** (nombre, unidad, quizás enlazado a stock/almacén — mencionado en la demo como "fase 2": el consumo que marca el operario podría descontar stock y reflejarse en factura)
 - **Usuario/Operario** (nombre, rol, credenciales, zona)
 - **Aviso/Incidencia** (generado automáticamente cuando un parte sale fuera de rango, o abierto manualmente por el operario desde observaciones)
 
-### 5.5 Fuera de alcance de la fase 1 (pero mencionado como venta a futuro en la demo — ojo con las expectativas)
+### 5.6 Fuera de alcance de la fase 1 (pero mencionado como venta a futuro en la demo — ojo con las expectativas)
 
 - Facturación automática ligada al consumo de productos
 - Informe mensual en PDF automático por cliente
